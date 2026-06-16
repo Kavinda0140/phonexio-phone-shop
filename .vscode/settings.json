@@ -1,0 +1,8 @@
+{
+  "mongodb.connections": [
+    {
+      "name": "phonexioDB",
+      "connectionString": "mongodb+srv://admin:admin%400987@cluster0.eizipv4.mongodb.net/phonexioDB?appName=Cluster0"
+    }
+  ]
+}
