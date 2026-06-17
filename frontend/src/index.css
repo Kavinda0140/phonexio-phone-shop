@@ -30,6 +30,13 @@
   }
 }
 
+@import "tailwindcss";
+body{
+  background:#081120;
+  color:white;
+  font-family:Inter,sans-serif;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --text: #9ca3af;
