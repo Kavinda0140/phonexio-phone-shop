@@ -1,55 +1,25 @@
-const categories = [
-  {
-    name: "Computing",
-    products: 24
-  },
-  {
-    name: "Mobile",
-    products: 12
-  },
-  {
-    name: "Audio",
-    products: 18
-  },
-  {
-    name: "Home Tech",
-    products: 31
-  }
-];
+import { ecosystems } from '../services/productService'
+import './Categories.css'
 
-const Categories = () => {
+export default function Categories() {
   return (
-    <section className="container mx-auto px-6 py-20">
-
-      <h2 className="text-4xl font-bold mb-10">
-        Shop By Ecosystem
-      </h2>
-
-      <div className="grid md:grid-cols-4 gap-6">
-
-        {categories.map((item, index) => (
-
-          <div
-            key={index}
-            className="bg-slate-900 rounded-xl p-8 hover:scale-105 transition"
-          >
-
-            <h3 className="text-2xl font-bold">
-              {item.name}
-            </h3>
-
-            <p className="text-gray-400">
-              {item.products} Products
-            </p>
-
-          </div>
-
-        ))}
-
+    <section className="categories">
+      <div className="container">
+        <h2 className="section-title">Shop by Ecosystem</h2>
+        <div className="eco-grid">
+          {ecosystems.map(eco => (
+            <a href="#" key={eco.id} className="eco-card">
+              <div className="eco-image">
+                <span className="eco-emoji">{eco.emoji}</span>
+              </div>
+              <div className="eco-info">
+                <h3 className="eco-name">{eco.name}</h3>
+                <p className="eco-count">{eco.count} Products</p>
+              </div>
+            </a>
+          ))}
+        </div>
       </div>
-
     </section>
-  );
-};
-
-export default Categories;
+  )
+}

@@ -1,42 +1,44 @@
-import { Link } from "react-router-dom";
-import { FaShoppingCart, FaUserCircle } from "react-icons/fa";
+import { useState } from 'react'
+import './Navbar.css'
 
-const Navbar = () => {
+export default function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false)
+
   return (
-    <header className="sticky top-0 z-50 bg-[#081120] border-b border-gray-800">
-      <div className="container mx-auto flex items-center justify-between px-6 py-4">
+    <nav className="navbar">
+      <div className="navbar-inner container">
+        <a href="/" className="navbar-logo">PhoneXio</a>
 
-        <Link
-          to="/"
-          className="text-3xl font-extrabold text-purple-300"
-        >
-          PhoneXio
-        </Link>
+        <ul className={`navbar-links ${menuOpen ? 'open' : ''}`}>
+          <li><a href="#">Home</a></li>
+          <li><a href="#">Products</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Login/Register</a></li>
+        </ul>
 
-        <nav className="hidden md:flex gap-8 text-sm">
-          <Link to="/">iOS</Link>
-          <Link to="/">Android</Link>
-          <Link to="/">Accessories</Link>
-          <Link to="/">Refurbished</Link>
-        </nav>
-
-        <div className="flex items-center gap-4">
-
-          <input
-            type="text"
-            placeholder="Search Devices..."
-            className="hidden md:block bg-slate-800 px-4 py-2 rounded-full outline-none"
-          />
-
-          <FaShoppingCart size={20} />
-
-          <FaUserCircle size={22} />
-
+        <div className="navbar-actions">
+          <div className="search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="text" placeholder="Search devices..." />
+          </div>
+          <button className="icon-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+          </button>
+          <button className="icon-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+          </button>
         </div>
 
+        <button className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
+          <span /><span /><span />
+        </button>
       </div>
-    </header>
-  );
-};
-
-export default Navbar;
+    </nav>
+  )
+}
