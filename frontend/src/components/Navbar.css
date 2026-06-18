@@ -43,13 +43,13 @@
   color: var(--text-primary);
 }
 
-.navbar-links li:first-child a {
+.navbar-links a.active {
   color: var(--text-primary);
   font-weight: 700;
   position: relative;
 }
 
-.navbar-links li:first-child a::after {
+.navbar-links a.active::after {
   content: "";
   position: absolute;
   left: 0;
