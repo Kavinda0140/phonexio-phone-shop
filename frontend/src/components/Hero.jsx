@@ -1,55 +1,34 @@
-import heroPhone from "../assets/hero.png";
+import './Hero.css'
+import heroPhone from '../assets/Release.png'
 
-const Hero = () => {
+export default function Hero() {
   return (
-    <section className="min-h-[85vh] flex items-center">
-
-      <div className="container mx-auto grid lg:grid-cols-2 gap-12 px-6">
-
-        <div>
-
-          <span className="bg-slate-800 px-3 py-1 rounded-full text-green-400 text-sm">
-            NEW RELEASE
+    <section className="hero">
+      <div className="hero-bg-glow" />
+      <div className="container hero-inner">
+        <div className="hero-content">
+          <span className="hero-badge">
+            <span className="badge-dot" />
+            New Release
           </span>
-
-          <h1 className="text-6xl font-extrabold mt-6">
-            Nexus Pro
-            <span className="text-purple-400"> Ultra</span>
+          <h1 className="hero-title">
+            PhoneXio <span className="hero-title-accent">Ultra</span>
           </h1>
-
-          <p className="text-gray-400 mt-5 leading-8">
-            The definitive power-user companion with
-            X1 Titanium Chip and Lumina OLED Display.
+          <p className="hero-desc">
+            Experience the pinnacle of mobile engineering. The
+Phonexio Ultra X features the world's most advanced 3nm
+chip and a revolutionary quad-lens optical system.
           </p>
-
-          <div className="flex gap-4 mt-8">
-
-            <button className="bg-purple-400 text-black px-8 py-3 rounded-lg font-bold">
-              Shop Now
-            </button>
-
-            <button className="border border-cyan-400 text-cyan-400 px-8 py-3 rounded-lg">
-              Learn More
-            </button>
-
+          <div className="hero-actions">
+            <button className="btn-primary">Shop Now</button>
+            <button className="btn-outline">Learn More</button>
           </div>
-
         </div>
-
-        <div className="flex justify-center">
-
-          <img
-            src={heroPhone}
-            alt=""
-            className="w-[450px]"
-          />
-
+        <div className="hero-image-wrap">
+          <div className="hero-glow-ring" />
+          <img src={heroPhone} alt="Nexus Pro Ultra" className="hero-phone" />
         </div>
-
       </div>
-
     </section>
-  );
-};
-
-export default Hero;
+  )
+}

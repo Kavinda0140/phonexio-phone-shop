@@ -1,21 +1,15 @@
-import Navbar from "../components/Navbar";
-import Hero from "../components/Hero";
-import NewArrivals from "../components/NewArrivals";
-import Categories from "../components/Categories";
-import Features from "../components/Features";
-import Footer from "../components/Footer";
+import Hero from '../components/Hero'
+import NewArrivals from '../components/NewArrivals'
+import Categories from '../components/Categories'
+import Features from '../components/Features'
 
-const Home = () => {
+export default function Home() {
   return (
     <>
-      <Navbar />
       <Hero />
       <NewArrivals />
       <Categories />
       <Features />
-      <Footer />
     </>
-  );
-};
-
-export default Home;
+  )
+}
