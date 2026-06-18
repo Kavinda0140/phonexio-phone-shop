@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { NavLink } from 'react-router-dom'
 import './Navbar.css'
 
 export default function Navbar() {
@@ -7,13 +8,13 @@ export default function Navbar() {
   return (
     <nav className="navbar">
       <div className="navbar-inner container">
-        <a href="/" className="navbar-logo">PhoneXio</a>
+        <NavLink to="/" className="navbar-logo">PhoneXio</NavLink>
 
         <ul className={`navbar-links ${menuOpen ? 'open' : ''}`}>
-          <li><a href="#">Home</a></li>
-          <li><a href="#">Products</a></li>
-          <li><a href="#">Contact</a></li>
-          <li><a href="#">Login/Register</a></li>
+          <li><NavLink to="/" end>Home</NavLink></li>
+          <li><NavLink to="/products">Products</NavLink></li>
+          <li><NavLink to="/contact">Contact</NavLink></li>
+          <li><NavLink to="/login">Login/Register</NavLink></li>
         </ul>
 
         <div className="navbar-actions">

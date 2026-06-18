@@ -75,3 +75,84 @@ export const features = [
     desc: '24/7 technical assistance',
   },
 ]
+
+// ── Explore / Products page data ──────────────────────────────────────────────
+
+export const allProducts = [
+  {
+    id: 101,
+    brand: 'Apple',
+    name: 'iPhone 15 Pro',
+    badge: 'New Arrival',
+    badgeColor: 'cyan',
+    rating: 4.9,
+    highlight: 'A17 Pro Chip',
+    price: 999,
+    originalPrice: null,
+    image: null,
+  },
+  {
+    id: 102,
+    brand: 'Samsung',
+    name: 'Galaxy S24 Ultra',
+    badge: '5G Expert',
+    badgeColor: 'purple',
+    rating: 4.8,
+    highlight: 'S-Pen Included',
+    price: 1299,
+    originalPrice: null,
+    image: null,
+  },
+  {
+    id: 103,
+    brand: 'Google',
+    name: 'Pixel 8 Pro',
+    badge: null,
+    badgeColor: null,
+    rating: 4.7,
+    highlight: 'AI-Enhanced Camera',
+    price: 899,
+    originalPrice: null,
+    image: null,
+  },
+  {
+    id: 104,
+    brand: 'OnePlus',
+    name: 'OnePlus 12',
+    badge: 'Sale 20%',
+    badgeColor: 'red',
+    rating: 4.6,
+    highlight: '80W Fast Charge',
+    price: 639,
+    originalPrice: 799,
+    image: null,
+  },
+  {
+    id: 105,
+    brand: 'Samsung',
+    name: 'Galaxy Z Fold 5',
+    badge: null,
+    badgeColor: null,
+    rating: 4.5,
+    highlight: 'Foldable Screen',
+    price: 1799,
+    originalPrice: null,
+    image: null,
+  },
+  {
+    id: 106,
+    brand: 'Apple',
+    name: 'iPhone 15',
+    badge: null,
+    badgeColor: null,
+    rating: 4.8,
+    highlight: 'Pastel Finishes',
+    price: 799,
+    originalPrice: null,
+    image: null,
+  },
+]
+
+export const brandFilters = ['Apple', 'Samsung', 'Google', 'OnePlus']
+
+export const featureFilters = ['5G Support', 'Foldable', 'OLED Display']
