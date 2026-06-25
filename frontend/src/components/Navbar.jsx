@@ -14,7 +14,14 @@ export default function Navbar() {
           <li><NavLink to="/" end>Home</NavLink></li>
           <li><NavLink to="/products">Products</NavLink></li>
           <li><NavLink to="/contact">Contact</NavLink></li>
-          <li><NavLink to="/login">Login/Register</NavLink></li>
+          <li>
+            <NavLink
+              to="/login"
+              className={({ isActive }) => isActive ? 'navbar-cta active' : 'navbar-cta'}
+            >
+              Login/Register
+            </NavLink>
+          </li>
         </ul>
 
         <div className="navbar-actions">
