@@ -59,6 +59,37 @@
   box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.12);
 }
 
+.password-input-wrapper {
+  position: relative;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 48px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.password-toggle:hover {
+  background: rgba(0, 229, 255, 0.15);
+  color: var(--text-primary);
+}
+
 .auth-form__row {
   display: flex;
   align-items: center;
@@ -80,14 +111,31 @@
   height: 16px;
 }
 
+.auth-terms {
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+}
+
+.auth-terms a {
+  color: var(--accent-cyan);
+}
+
 .auth-link {
   font-size: 0.9rem;
   color: var(--accent-cyan);
   text-decoration: none;
+  border: none;
+  background: none;
+  cursor: pointer;
 }
 
 .auth-link:hover {
   text-decoration: underline;
+}
+
+.auth-toggle {
+  font-weight: 700;
 }
 
 .auth-submit {
