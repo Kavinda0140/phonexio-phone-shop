@@ -76,8 +76,55 @@ export const features = [
   },
 ]
 
-// ── Explore / Products page data ──────────────────────────────────────────────
+// ── Product detail helper ─────────────────────────────────────────────────────
+const sharedDetail = (overrides = {}) => ({
+  badge: 'New Arrival',
+  description:
+    'Engineered for professionals who demand extreme performance and aesthetic perfection. The pinnacle of mobile engineering.',
+  colors: [
+    { name: 'Deep Slate', hex: '#1e2a3a' },
+    { name: 'Silver', hex: '#c8cdd4' },
+    { name: 'Midnight Blue', hex: '#1a2a6c' },
+  ],
+  storageOptions: ['256GB', '512GB', '1TB'],
+  specs: [
+    { icon: '⚡', label: 'Chip', value: 'X15 Bionic' },
+    { icon: '📷', label: 'Camera', value: '200MP' },
+    { icon: '🔋', label: 'Battery', value: '48 Hours' },
+    { icon: '📶', label: 'Network', value: 'Ultra 5G' },
+  ],
+  reviews: [
+    {
+      id: 1,
+      initials: 'JD',
+      name: 'Julian D.',
+      verified: true,
+      rating: 5,
+      text: 'The camera quality is absolutely insane. I use it for professional b-roll and it holds up perfectly against my mirrorless camera. The Deep Slate finish is pure luxury.',
+    },
+    {
+      id: 2,
+      initials: 'SM',
+      name: 'Sarah M.',
+      verified: true,
+      rating: 5,
+      text: "Battery life is the best I've ever experienced. I go two full days without thinking about a charger even with heavy navigation and streaming use.",
+    },
+    {
+      id: 3,
+      initials: 'AK',
+      name: 'Alex K.',
+      verified: true,
+      rating: 4,
+      text: 'Stunning display. The 120Hz refresh rate makes every interaction feel buttery smooth. A bit heavy, but you can feel the build quality.',
+    },
+  ],
+  reviewCount: 1240,
+  avgRating: 4.8,
+  ...overrides,
+})
 
+// ── Explore / Products page data ──────────────────────────────────────────────
 export const allProducts = [
   {
     id: 101,
@@ -90,6 +137,18 @@ export const allProducts = [
     price: 999,
     originalPrice: null,
     image: null,
+    detail: sharedDetail({
+      name: 'iPhone 15 Pro',
+      price: 999,
+      originalPrice: null,
+      badge: 'New Arrival',
+      specs: [
+        { icon: '⚡', label: 'Chip', value: 'A17 Pro' },
+        { icon: '📷', label: 'Camera', value: '48MP ProRAW' },
+        { icon: '🔋', label: 'Battery', value: '29 Hours' },
+        { icon: '📶', label: 'Network', value: 'Ultra 5G' },
+      ],
+    }),
   },
   {
     id: 102,
@@ -102,6 +161,18 @@ export const allProducts = [
     price: 1299,
     originalPrice: null,
     image: null,
+    detail: sharedDetail({
+      name: 'Galaxy S24 Ultra',
+      price: 1299,
+      originalPrice: 1499,
+      badge: '5G Expert',
+      specs: [
+        { icon: '⚡', label: 'Chip', value: 'Snapdragon 8 Gen 3' },
+        { icon: '📷', label: 'Camera', value: '200MP' },
+        { icon: '🔋', label: 'Battery', value: '48 Hours' },
+        { icon: '📶', label: 'Network', value: 'Ultra 5G' },
+      ],
+    }),
   },
   {
     id: 103,
@@ -114,6 +185,18 @@ export const allProducts = [
     price: 899,
     originalPrice: null,
     image: null,
+    detail: sharedDetail({
+      name: 'Pixel 8 Pro',
+      price: 899,
+      originalPrice: null,
+      badge: null,
+      specs: [
+        { icon: '⚡', label: 'Chip', value: 'Google Tensor G3' },
+        { icon: '📷', label: 'Camera', value: '50MP AI Cam' },
+        { icon: '🔋', label: 'Battery', value: '36 Hours' },
+        { icon: '📶', label: 'Network', value: 'Ultra 5G' },
+      ],
+    }),
   },
   {
     id: 104,
@@ -126,6 +209,18 @@ export const allProducts = [
     price: 639,
     originalPrice: 799,
     image: null,
+    detail: sharedDetail({
+      name: 'OnePlus 12',
+      price: 639,
+      originalPrice: 799,
+      badge: 'Sale 20%',
+      specs: [
+        { icon: '⚡', label: 'Chip', value: 'Snapdragon 8 Gen 3' },
+        { icon: '📷', label: 'Camera', value: '50MP Hasselblad' },
+        { icon: '🔋', label: 'Battery', value: '100W Charge' },
+        { icon: '📶', label: 'Network', value: 'Ultra 5G' },
+      ],
+    }),
   },
   {
     id: 105,
@@ -138,6 +233,18 @@ export const allProducts = [
     price: 1799,
     originalPrice: null,
     image: null,
+    detail: sharedDetail({
+      name: 'Galaxy Z Fold 5',
+      price: 1799,
+      originalPrice: null,
+      badge: null,
+      specs: [
+        { icon: '⚡', label: 'Chip', value: 'Snapdragon 8 Gen 2' },
+        { icon: '📱', label: 'Display', value: '7.6" Foldable' },
+        { icon: '🔋', label: 'Battery', value: '4400mAh' },
+        { icon: '📶', label: 'Network', value: 'Ultra 5G' },
+      ],
+    }),
   },
   {
     id: 106,
@@ -150,9 +257,25 @@ export const allProducts = [
     price: 799,
     originalPrice: null,
     image: null,
+    detail: sharedDetail({
+      name: 'iPhone 15',
+      price: 799,
+      originalPrice: null,
+      badge: null,
+      specs: [
+        { icon: '⚡', label: 'Chip', value: 'A16 Bionic' },
+        { icon: '📷', label: 'Camera', value: '48MP Main' },
+        { icon: '🔋', label: 'Battery', value: '26 Hours' },
+        { icon: '📶', label: 'Network', value: '5G' },
+      ],
+    }),
   },
 ]
 
 export const brandFilters = ['Apple', 'Samsung', 'Google', 'OnePlus']
 
 export const featureFilters = ['5G Support', 'Foldable', 'OLED Display']
+
+// Helper: find product by id
+export const getProductById = (id) =>
+  allProducts.find((p) => p.id === Number(id)) || null
