@@ -1,7 +1,9 @@
 import './Hero.css'
 import heroPhone from '../assets/Release.png'
+import { useNavigate } from 'react-router-dom'
 
 export default function Hero() {
+  const navigate = useNavigate()
   return (
     <section className="hero">
       <div className="hero-bg-glow" />
@@ -20,7 +22,7 @@ Phonexio Ultra X features the world's most advanced 3nm
 chip and a revolutionary quad-lens optical system.
           </p>
           <div className="hero-actions">
-            <button className="btn-primary">Shop Now</button>
+            <button className="btn-primary" onClick={() => navigate('/products')}>Shop Now</button>
             <button className="btn-outline">Learn More</button>
           </div>
         </div>
