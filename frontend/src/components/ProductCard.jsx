@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import './ProductCard.css'
 
 // Cart icon SVG
@@ -21,8 +22,13 @@ function StarIcon() {
 }
 
 export default function ProductCard({ product }) {
+  const navigate = useNavigate()
+
   return (
-    <div className="pcard">
+    <div
+      className="pcard"
+      onClick={() => navigate(`/products/${product.id}`)}
+    >
       {/* Badge */}
       {product.badge && (
         <span className={`pcard-badge pcard-badge--${product.badgeColor}`}>
@@ -56,13 +62,26 @@ export default function ProductCard({ product }) {
         <div className="pcard-footer">
           <div className="pcard-price-wrap">
             {product.originalPrice && (
-              <span className="pcard-original">${product.originalPrice.toLocaleString()}</span>
+              <span className="pcard-original">
+                ${product.originalPrice.toLocaleString()}
+              </span>
             )}
-            <span className={`pcard-price ${product.originalPrice ? 'pcard-price--sale' : ''}`}>
+            <span
+              className={`pcard-price ${
+                product.originalPrice ? 'pcard-price--sale' : ''
+              }`}
+            >
               ${product.price.toLocaleString()}
             </span>
           </div>
-          <button className="pcard-add-btn">
+
+          <button
+            className="pcard-add-btn"
+            onClick={(e) => {
+              e.stopPropagation() // Card click එක නවත්වනවා
+              alert(`${product.name} added to cart!`)
+            }}
+          >
             <CartIcon />
             Add to Cart
           </button>

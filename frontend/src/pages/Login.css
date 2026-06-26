@@ -2,13 +2,13 @@
   min-height: calc(100vh - 140px);
   display: grid;
   place-items: center;
-  padding: 60px 0;
+  padding: 40px 0;
   background: linear-gradient(180deg, rgba(8, 17, 39, 0.92) 0%, rgba(8, 17, 39, 1) 100%);
 }
 
 .auth-card {
-  width: min(100%, 440px);
-  padding: 38px 32px;
+  width: min(100%, 400px);
+  padding: 30px 26px;
   border-radius: 28px;
   background: rgba(15, 20, 34, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.08);
