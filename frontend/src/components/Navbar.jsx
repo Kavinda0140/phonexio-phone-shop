@@ -1,9 +1,48 @@
-import { useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { useState, useEffect, useRef } from 'react'
+import { NavLink, useNavigate } from 'react-router-dom'
 import './Navbar.css'
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const [user, setUser] = useState(null)
+  const navigate = useNavigate()
+  const dropdownRef = useRef(null)
+
+  // Read user from localStorage when component mounts or page changes
+  useEffect(() => {
+    const stored = localStorage.getItem('user')
+    if (stored) setUser(JSON.parse(stored))
+  }, [])
+
+  // Also listen for storage changes (login from another tab)
+  useEffect(() => {
+    const handleStorage = () => {
+      const stored = localStorage.getItem('user')
+      setUser(stored ? JSON.parse(stored) : null)
+    }
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [])
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClick = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [])
+
+  const handleLogout = () => {
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    setUser(null)
+    setDropdownOpen(false)
+    navigate('/login')
+  }
 
   return (
     <nav className="navbar">
@@ -15,12 +54,14 @@ export default function Navbar() {
           <li><NavLink to="/products">Products</NavLink></li>
           <li><NavLink to="/contact">Contact</NavLink></li>
           <li>
-            <NavLink
-              to="/login"
-              className={({ isActive }) => isActive ? 'navbar-cta active' : 'navbar-cta'}
-            >
-              Login/Register
-            </NavLink>
+            {user ? null : (
+              <NavLink
+                to="/login"
+                className={({ isActive }) => isActive ? 'navbar-cta active' : 'navbar-cta'}
+              >
+                Login/Register
+              </NavLink>
+            )}
           </li>
         </ul>
 
@@ -31,16 +72,61 @@ export default function Navbar() {
             </svg>
             <input type="text" placeholder="Search devices..." />
           </div>
+
           <button className="icon-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <path d="M16 10a4 4 0 0 1-8 0"/>
             </svg>
           </button>
-          <button className="icon-btn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-            </svg>
-          </button>
+
+          {/* User icon / dropdown */}
+          {user ? (
+            <div className="navbar-user-wrap" ref={dropdownRef}>
+              <button
+                className="navbar-avatar-btn"
+                onClick={() => setDropdownOpen((prev) => !prev)}
+                title={user.name}
+              >
+                {/* Person icon */}
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </button>
+
+              {dropdownOpen && (
+                <div className="navbar-dropdown">
+                  <div className="navbar-dropdown__header">
+                    <div className="navbar-dropdown__avatar">
+                      {user.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <p className="navbar-dropdown__name">{user.name}</p>
+                      <p className="navbar-dropdown__email">{user.email}</p>
+                    </div>
+                  </div>
+                  <hr className="navbar-dropdown__divider" />
+                  <button className="navbar-dropdown__logout" onClick={handleLogout}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                      <polyline points="16 17 21 12 16 7"/>
+                      <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <button className="icon-btn" onClick={() => navigate('/login')}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </button>
+          )}
         </div>
 
         <button className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>

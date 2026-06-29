@@ -1,14 +1,96 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './Login.css'
 
+const API = 'http://localhost:5000/api/auth'
+
 export default function Login() {
+  const navigate = useNavigate()
+
   const [isRegister, setIsRegister] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' })
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+
   const toggleMode = (event) => {
     event.preventDefault()
     setIsRegister((prev) => !prev)
+    setError('')
+    setSuccess('')
+    setForm({ name: '', email: '', password: '', confirmPassword: '' })
+  }
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value })
+    setError('')
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    setSuccess('')
+
+    // Validation
+    if (isRegister) {
+      if (!form.name || !form.email || !form.password || !form.confirmPassword) {
+        return setError('All fields are required.')
+      }
+      if (form.password !== form.confirmPassword) {
+        return setError('Passwords do not match.')
+      }
+      if (form.password.length < 6) {
+        return setError('Password must be at least 6 characters.')
+      }
+    } else {
+      if (!form.email || !form.password) {
+        return setError('Email and password are required.')
+      }
+    }
+
+    setLoading(true)
+
+    try {
+      const endpoint = isRegister ? `${API}/register` : `${API}/login`
+      const body = isRegister
+        ? { name: form.name, email: form.email, password: form.password }
+        : { email: form.email, password: form.password }
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+
+      const data = await res.json()
+
+      if (!res.ok) {
+        setError(data.message || 'Something went wrong.')
+      } else {
+        if (isRegister) {
+          // Register success → switch to login tab with success message
+          setSuccess('Account created! Please log in.')
+          setForm({ name: '', email: form.email, password: '', confirmPassword: '' })
+          setTimeout(() => {
+            setIsRegister(false)
+            setSuccess('')
+          }, 1500)
+        } else {
+          // Login success → save to localStorage → go home
+          localStorage.setItem('token', data.token)
+          localStorage.setItem('user', JSON.stringify(data.user))
+          setSuccess('Login successful! Redirecting...')
+          setTimeout(() => navigate('/'), 1000)
+        }
+      }
+    } catch (err) {
+      setError('Cannot connect to server. Make sure backend is running on port 5000.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -19,17 +101,34 @@ export default function Login() {
           <p>{isRegister ? 'Experience the PhoneXio ecosystem.' : 'Sign in to your PhoneXio account'}</p>
         </div>
 
-        <form className="auth-form">
+        {error && <div className="auth-alert auth-alert--error">{error}</div>}
+        {success && <div className="auth-alert auth-alert--success">{success}</div>}
+
+        <form className="auth-form" onSubmit={handleSubmit}>
           {isRegister && (
             <label className="auth-field">
               <span>Full Name</span>
-              <input type="text" placeholder="Kunal Pan" required />
+              <input
+                type="text"
+                name="name"
+                placeholder="Kunal Pan"
+                value={form.name}
+                onChange={handleChange}
+                required
+              />
             </label>
           )}
 
           <label className="auth-field">
             <span>Email Address</span>
-            <input type="email" placeholder="Example@gmail.com" required />
+            <input
+              type="email"
+              name="email"
+              placeholder="Example@gmail.com"
+              value={form.email}
+              onChange={handleChange}
+              required
+            />
           </label>
 
           <label className="auth-field">
@@ -37,14 +136,16 @@ export default function Login() {
             <div className="password-input-wrapper">
               <input
                 type={showPassword ? 'text' : 'password'}
+                name="password"
                 placeholder="••••••••••"
+                value={form.password}
+                onChange={handleChange}
                 required
               />
               <button
                 type="button"
                 className="password-toggle"
                 onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? (
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
@@ -69,14 +170,16 @@ export default function Login() {
               <div className="password-input-wrapper">
                 <input
                   type={showConfirmPassword ? 'text' : 'password'}
+                  name="confirmPassword"
                   placeholder="••••••••••"
+                  value={form.confirmPassword}
+                  onChange={handleChange}
                   required
                 />
                 <button
                   type="button"
                   className="password-toggle"
                   onClick={() => setShowConfirmPassword((prev) => !prev)}
-                  aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                 >
                   {showConfirmPassword ? (
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
@@ -98,12 +201,12 @@ export default function Login() {
 
           {isRegister ? (
             <label className="checkbox-label auth-terms">
-  <input type="checkbox" required />
-  <span>
-    I agree to the <a href="#" className="auth-link">Terms of Service</a> and{" "}
-    <a href="#" className="auth-link">Privacy Policy</a>.
-  </span>
-</label>
+              <input type="checkbox" required />
+              <span>
+                I agree to the <a href="#" className="auth-link">Terms of Service</a> and{' '}
+                <a href="#" className="auth-link">Privacy Policy</a>.
+              </span>
+            </label>
           ) : (
             <div className="auth-form__row">
               <label className="checkbox-label">
@@ -114,13 +217,14 @@ export default function Login() {
             </div>
           )}
 
-          <button type="submit" className="auth-submit">
-            {isRegister ? 'Create Account' : 'Sign In'}
+          <button type="submit" className="auth-submit" disabled={loading}>
+            {loading
+              ? (isRegister ? 'Creating Account...' : 'Signing In...')
+              : (isRegister ? 'Create Account' : 'Sign In')
+            }
           </button>
 
-          <div className="auth-divider">
-            <span>OR CONTINUE WITH</span>
-          </div>
+          <div className="auth-divider"><span>OR CONTINUE WITH</span></div>
 
           <div className="auth-social">
             <button type="button" className="auth-social-btn">Google</button>
