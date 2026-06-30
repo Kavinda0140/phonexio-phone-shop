@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
+import { useCart } from '../context/CartContext'
 import './ProductCard.css'
 
-// Cart icon SVG
 function CartIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -12,7 +12,6 @@ function CartIcon() {
   )
 }
 
-// Star icon
 function StarIcon() {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--accent-cyan)" stroke="none">
@@ -23,20 +22,27 @@ function StarIcon() {
 
 export default function ProductCard({ product }) {
   const navigate = useNavigate()
+  const { addToCart } = useCart()
+
+  const handleAddToCart = (e) => {
+  e.stopPropagation()
+  const token = localStorage.getItem('token')
+  if (!token) {
+    navigate('/login')
+    return
+  }
+  addToCart(product)
+  navigate('/cart')
+}
 
   return (
-    <div
-      className="pcard"
-      onClick={() => navigate(`/products/${product.id}`)}
-    >
-      {/* Badge */}
+    <div className="pcard" onClick={() => navigate(`/products/${product.id}`)}>
       {product.badge && (
         <span className={`pcard-badge pcard-badge--${product.badgeColor}`}>
           {product.badge}
         </span>
       )}
 
-      {/* Image */}
       <div className="pcard-image">
         {product.image
           ? <img src={product.image} alt={product.name} />
@@ -44,7 +50,6 @@ export default function ProductCard({ product }) {
         }
       </div>
 
-      {/* Info */}
       <div className="pcard-body">
         <div className="pcard-meta">
           <span className="pcard-brand">{product.brand}</span>
@@ -66,22 +71,12 @@ export default function ProductCard({ product }) {
                 ${product.originalPrice.toLocaleString()}
               </span>
             )}
-            <span
-              className={`pcard-price ${
-                product.originalPrice ? 'pcard-price--sale' : ''
-              }`}
-            >
+            <span className={`pcard-price ${product.originalPrice ? 'pcard-price--sale' : ''}`}>
               ${product.price.toLocaleString()}
             </span>
           </div>
 
-          <button
-            className="pcard-add-btn"
-            onClick={(e) => {
-              e.stopPropagation() // Card click එක නවත්වනවා
-              alert(`${product.name} added to cart!`)
-            }}
-          >
+          <button className="pcard-add-btn" onClick={handleAddToCart}>
             <CartIcon />
             Add to Cart
           </button>

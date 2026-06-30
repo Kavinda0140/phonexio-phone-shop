@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useCart } from '../context/CartContext'
 import './Login.css'
 
 const API = 'http://localhost:5000/api/auth'
 
 export default function Login() {
   const navigate = useNavigate()
+  const { addToCart, fetchCart } = useCart()
 
   const [isRegister, setIsRegister] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -34,7 +36,6 @@ export default function Login() {
     setError('')
     setSuccess('')
 
-    // Validation
     if (isRegister) {
       if (!form.name || !form.email || !form.password || !form.confirmPassword) {
         return setError('All fields are required.')
@@ -71,7 +72,6 @@ export default function Login() {
         setError(data.message || 'Something went wrong.')
       } else {
         if (isRegister) {
-          // Register success → switch to login tab with success message
           setSuccess('Account created! Please log in.')
           setForm({ name: '', email: form.email, password: '', confirmPassword: '' })
           setTimeout(() => {
@@ -79,11 +79,26 @@ export default function Login() {
             setSuccess('')
           }, 1500)
         } else {
-          // Login success → save to localStorage → go home
+          // Login success → save token & user
           localStorage.setItem('token', data.token)
           localStorage.setItem('user', JSON.stringify(data.user))
           setSuccess('Login successful! Redirecting...')
-          setTimeout(() => navigate('/'), 1000)
+
+          // Fetch user's existing cart from backend
+          await fetchCart()
+
+          // Check if there's a pending cart item (added before login)
+          const pendingItem = localStorage.getItem('pendingCartItem')
+
+          setTimeout(async () => {
+            if (pendingItem) {
+              await addToCart(JSON.parse(pendingItem))
+              localStorage.removeItem('pendingCartItem')
+              navigate('/cart')
+            } else {
+              navigate('/')
+            }
+          }, 1000)
         }
       }
     } catch (err) {

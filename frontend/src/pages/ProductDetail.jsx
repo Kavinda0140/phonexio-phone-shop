@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getProductById } from '../services/productService'
+import { useCart } from '../context/CartContext'
 import './ProductDetail.css'
 
 // ── Star row ─────────────────────────────────────────────────────────────────
@@ -32,6 +33,7 @@ export default function ProductDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
   const product = getProductById(id)
+  const { addToCart } = useCart()
 
   const [activeThumb, setActiveThumb] = useState(0)
   const [selectedColor, setSelectedColor] = useState(0)
@@ -56,6 +58,49 @@ export default function ProductDetail() {
     const x = ((e.clientX - rect.left) / rect.width) * 100
     const y = ((e.clientY - rect.top) / rect.height) * 100
     setMousePos({ x, y })
+  }
+
+  // ── Add to Cart handler ──────────────────────────────────────────────────
+  const handleAddToCart = () => {
+    const token = localStorage.getItem('token')
+    const cartProduct = {
+      id: product.id,
+      brand: product.brand,
+      name: product.name,
+      price: product.price,
+      image: product.image,
+    }
+
+    if (!token) {
+      // Save product to retry after login
+      localStorage.setItem('pendingCartItem', JSON.stringify(cartProduct))
+      navigate('/login')
+      return
+    }
+
+    addToCart(cartProduct)
+    navigate('/cart')
+  }
+
+  // ── Buy Now handler ───────────────────────────────────────────────────────
+  const handleBuyNow = () => {
+    const token = localStorage.getItem('token')
+    const cartProduct = {
+      id: product.id,
+      brand: product.brand,
+      name: product.name,
+      price: product.price,
+      image: product.image,
+    }
+
+    if (!token) {
+      localStorage.setItem('pendingCartItem', JSON.stringify(cartProduct))
+      navigate('/login')
+      return
+    }
+
+    addToCart(cartProduct)
+    navigate('/cart')
   }
 
   return (
@@ -170,7 +215,7 @@ export default function ProductDetail() {
 
             {/* CTA buttons */}
             <div className="pd-ctas">
-              <button className="pd-btn-cart" onClick={() => navigate('/login')}>
+              <button className="pd-btn-cart" onClick={handleAddToCart}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
                   <line x1="3" y1="6" x2="21" y2="6"/>
@@ -178,7 +223,7 @@ export default function ProductDetail() {
                 </svg>
                 Add to Cart
               </button>
-              <button className="pd-btn-buy" onClick={() => navigate('/login')}>Buy Now</button>
+              <button className="pd-btn-buy" onClick={handleBuyNow}>Buy Now</button>
             </div>
 
             {/* Specs grid */}

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
+import { useCart } from '../context/CartContext'
 import './Navbar.css'
 
 export default function Navbar() {
@@ -8,14 +9,13 @@ export default function Navbar() {
   const [user, setUser] = useState(null)
   const navigate = useNavigate()
   const dropdownRef = useRef(null)
+  const { totalItems, fetchCart } = useCart()
 
-  // Read user from localStorage when component mounts or page changes
   useEffect(() => {
     const stored = localStorage.getItem('user')
     if (stored) setUser(JSON.parse(stored))
   }, [])
 
-  // Also listen for storage changes (login from another tab)
   useEffect(() => {
     const handleStorage = () => {
       const stored = localStorage.getItem('user')
@@ -25,7 +25,6 @@ export default function Navbar() {
     return () => window.removeEventListener('storage', handleStorage)
   }, [])
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClick = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
@@ -41,7 +40,16 @@ export default function Navbar() {
     localStorage.removeItem('user')
     setUser(null)
     setDropdownOpen(false)
-    navigate('/login')
+    fetchCart() // resets cart items to empty since token is gone
+    navigate('/')
+  }
+
+  const handleCartClick = () => {
+    if (!user) {
+      navigate('/login')
+      return
+    }
+    navigate('/cart')
   }
 
   return (
@@ -73,12 +81,16 @@ export default function Navbar() {
             <input type="text" placeholder="Search devices..." />
           </div>
 
-          <button className="icon-btn">
+          {/* Cart icon with badge */}
+          <button className="icon-btn navbar-cart-btn" onClick={handleCartClick}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
               <line x1="3" y1="6" x2="21" y2="6"/>
               <path d="M16 10a4 4 0 0 1-8 0"/>
             </svg>
+            {totalItems > 0 && (
+              <span className="navbar-cart-badge">{totalItems}</span>
+            )}
           </button>
 
           {/* User icon / dropdown */}
@@ -89,7 +101,6 @@ export default function Navbar() {
                 onClick={() => setDropdownOpen((prev) => !prev)}
                 title={user.name}
               >
-                {/* Person icon */}
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                   <circle cx="12" cy="7" r="4"/>
