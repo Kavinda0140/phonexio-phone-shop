@@ -14,6 +14,7 @@ import Cart from './pages/Cart'
 import AdminRoute from './admin/AdminRoute'
 import AdminLayout from './admin/AdminLayout'
 import Dashboard from './admin/Dashboard'
+import AddPhone from './admin/AddPhone'
 
 function App() {
   return (
@@ -42,7 +43,8 @@ function App() {
             }
           >
             <Route index element={<Dashboard />} />
-            {/* Add more admin pages later: add-phone, phones, orders, users, settings */}
+            <Route path="add-phone" element={<AddPhone />} />
+            {/* Add more admin pages later: phones, orders, users, settings */}
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,0 +1,537 @@
+.add-phone {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1200px;
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.ap-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.ap-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.ap-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  max-width: 540px;
+  line-height: 1.6;
+}
+
+.ap-header-actions {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ap-btn {
+  border-radius: 10px;
+  padding: 12px 22px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  border: 1px solid var(--border-color);
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.ap-btn--ghost {
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.ap-btn--ghost:hover {
+  background: var(--bg-card-hover);
+}
+
+.ap-btn--solid {
+  background: var(--accent-cyan);
+  color: #000;
+  border: none;
+}
+
+.ap-btn--solid:hover {
+  opacity: 0.88;
+}
+
+.ap-btn--solid:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Alerts ──────────────────────────────────────────────────────────────── */
+.ap-alert {
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ap-alert--error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+}
+
+.ap-alert--success {
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  color: var(--accent-cyan);
+}
+
+/* ── Rows / Layout ───────────────────────────────────────────────────────── */
+.ap-row {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+.ap-col-narrow {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── Card ────────────────────────────────────────────────────────────────── */
+.ap-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.ap-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+}
+
+.ap-card-title svg {
+  color: var(--accent-cyan);
+}
+
+/* ── Fields ──────────────────────────────────────────────────────────────── */
+.ap-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.ap-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ap-field label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ap-field input,
+.ap-field select,
+.ap-field textarea {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 14px;
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+  resize: none;
+}
+
+.ap-field input:focus,
+.ap-field select:focus,
+.ap-field textarea:focus {
+  border-color: var(--accent-cyan);
+}
+
+.ap-field input::placeholder,
+.ap-field textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.ap-price-input {
+  display: flex;
+  align-items: center;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0 14px;
+}
+
+.ap-price-input span {
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.ap-price-input input {
+  background: none;
+  border: none;
+  padding: 11px 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  outline: none;
+  width: 100%;
+}
+
+.ap-msrp-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent-cyan-dim);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  margin-top: 14px;
+}
+
+/* ── Status radios ───────────────────────────────────────────────────────── */
+.ap-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ap-radio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  position: relative;
+}
+
+.ap-radio input {
+  position: absolute;
+  opacity: 0;
+}
+
+.ap-radio-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border-color);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.ap-radio input:checked + .ap-radio-dot {
+  border-color: var(--accent-cyan);
+}
+
+.ap-radio input:checked + .ap-radio-dot::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+}
+
+.ap-radio input:checked ~ * {
+  color: var(--text-primary);
+}
+
+/* ── Chips (storage) ─────────────────────────────────────────────────────── */
+.ap-section-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.ap-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.ap-chip {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.ap-chip:hover {
+  border-color: rgba(0, 229, 255, 0.3);
+}
+
+.ap-chip--active {
+  border-color: var(--accent-cyan) !important;
+  background: var(--accent-cyan-dim) !important;
+  color: var(--text-primary) !important;
+}
+
+.ap-chip--add {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  font-size: 18px;
+}
+
+/* ── Inline add input ────────────────────────────────────────────────────── */
+.ap-inline-add {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ap-inline-add input[type="text"] {
+  background: var(--bg-secondary);
+  border: 1px solid var(--accent-cyan);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--text-primary);
+  outline: none;
+  width: 100px;
+}
+
+.ap-inline-add--color input[type="color"] {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ap-inline-add button {
+  background: var(--accent-cyan);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ── Colors ──────────────────────────────────────────────────────────────── */
+.ap-color-row {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.ap-color-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+}
+
+.ap-color-swatch {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, transform 0.15s;
+}
+
+.ap-color-item:hover .ap-color-swatch {
+  transform: scale(1.08);
+}
+
+.ap-color-swatch--active {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.15);
+}
+
+.ap-color-swatch--dashed {
+  border: 2px dashed var(--border-color);
+  color: var(--text-muted);
+  background: var(--bg-secondary);
+}
+
+.ap-color-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* ── Media dropzone ──────────────────────────────────────────────────────── */
+.ap-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  border: 2px dashed var(--border-color);
+  border-radius: 14px;
+  padding: 32px 20px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.ap-dropzone:hover {
+  border-color: var(--accent-cyan);
+  background: var(--accent-cyan-dim);
+}
+
+.ap-dropzone svg {
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.ap-dropzone p {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ap-dropzone span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.ap-browse-btn {
+  margin-top: 10px;
+  background: var(--accent-cyan-dim);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  color: var(--accent-cyan) !important;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+}
+
+/* ── Image preview grid ──────────────────────────────────────────────────── */
+.ap-image-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ap-image-thumb {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.ap-image-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ap-image-thumb button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border: none;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ap-image-thumb--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+/* ── Spec matrix ─────────────────────────────────────────────────────────── */
+.ap-matrix-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 1000px) {
+  .ap-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ap-matrix-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .ap-field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ap-matrix-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ap-header {
+    flex-direction: column;
+  }
+
+  .ap-header-actions {
+    width: 100%;
+  }
+
+  .ap-btn {
+    flex: 1;
+  }
+}
