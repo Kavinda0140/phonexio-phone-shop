@@ -9,6 +9,8 @@ const generateToken = (id) => {
 }
 
 // ── POST /api/auth/register ───────────────────────────────────────────────────
+// Note: Public registration ALWAYS creates role: 'user'.
+// Admin accounts are created only via the seed script (see seedAdmin.js)
 router.post('/register', async (req, res) => {
   try {
     console.log('📥 Register request:', req.body)
@@ -19,21 +21,19 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ message: 'All fields are required' })
     }
 
-    // Check existing user
     const existingUser = await User.findOne({ email })
     if (existingUser) {
       return res.status(400).json({ message: 'Email already registered' })
     }
 
-    // Hash password manually here (bypass pre-save hook issue)
     const salt = await bcrypt.genSalt(10)
     const hashedPassword = await bcrypt.hash(password, salt)
 
-    // Create user with hashed password directly
     const user = await User.create({
       name,
       email,
       password: hashedPassword,
+      role: 'user', // public register is always a normal customer
     })
 
     console.log('✅ User created:', user._id)
@@ -45,6 +45,7 @@ router.post('/register', async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role,
       },
     })
   } catch (err) {
@@ -69,13 +70,12 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ message: 'Invalid email or password' })
     }
 
-    // Compare password directly with bcrypt
     const isMatch = await bcrypt.compare(password, user.password)
     if (!isMatch) {
       return res.status(401).json({ message: 'Invalid email or password' })
     }
 
-    console.log('✅ Login successful:', user.name)
+    console.log('✅ Login successful:', user.name, '| role:', user.role)
 
     res.json({
       message: 'Login successful',
@@ -84,6 +84,7 @@ router.post('/login', async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role, // 👈 frontend uses this to decide where to redirect
       },
     })
   } catch (err) {

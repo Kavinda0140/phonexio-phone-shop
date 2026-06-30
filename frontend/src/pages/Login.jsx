@@ -79,19 +79,25 @@ export default function Login() {
             setSuccess('')
           }, 1500)
         } else {
-          // Login success → save token & user
+          // Login success → save token & user (includes role)
           localStorage.setItem('token', data.token)
           localStorage.setItem('user', JSON.stringify(data.user))
           setSuccess('Login successful! Redirecting...')
 
-          // Fetch user's existing cart from backend
-          await fetchCart()
+          const isAdmin = data.user.role === 'admin'
 
-          // Check if there's a pending cart item (added before login)
+          if (!isAdmin) {
+            // Only fetch cart / pending item logic for normal customers
+            await fetchCart()
+          }
+
           const pendingItem = localStorage.getItem('pendingCartItem')
 
           setTimeout(async () => {
-            if (pendingItem) {
+            if (isAdmin) {
+              // 👑 Admin → go straight to the admin dashboard
+              navigate('/admin')
+            } else if (pendingItem) {
               await addToCart(JSON.parse(pendingItem))
               localStorage.removeItem('pendingCartItem')
               navigate('/cart')
@@ -123,27 +129,13 @@ export default function Login() {
           {isRegister && (
             <label className="auth-field">
               <span>Full Name</span>
-              <input
-                type="text"
-                name="name"
-                placeholder="Kunal Pan"
-                value={form.name}
-                onChange={handleChange}
-                required
-              />
+              <input type="text" name="name" placeholder="Kunal Pan" value={form.name} onChange={handleChange} required />
             </label>
           )}
 
           <label className="auth-field">
             <span>Email Address</span>
-            <input
-              type="email"
-              name="email"
-              placeholder="Example@gmail.com"
-              value={form.email}
-              onChange={handleChange}
-              required
-            />
+            <input type="email" name="email" placeholder="Example@gmail.com" value={form.email} onChange={handleChange} required />
           </label>
 
           <label className="auth-field">
@@ -157,22 +149,15 @@ export default function Login() {
                 onChange={handleChange}
                 required
               />
-              <button
-                type="button"
-                className="password-toggle"
-                onClick={() => setShowPassword((prev) => !prev)}
-              >
+              <button type="button" className="password-toggle" onClick={() => setShowPassword((prev) => !prev)}>
                 {showPassword ? (
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M17.94 17.94a10.05 10.05 0 0 1-11.88-11.88"/>
-                    <path d="M2 2l20 20"/>
-                    <path d="M10.58 10.58a3 3 0 0 0 4.24 4.24"/>
-                    <path d="M9.88 5.88a9.97 9.97 0 0 1 10.53 4.12"/>
+                    <path d="M17.94 17.94a10.05 10.05 0 0 1-11.88-11.88"/><path d="M2 2l20 20"/>
+                    <path d="M10.58 10.58a3 3 0 0 0 4.24 4.24"/><path d="M9.88 5.88a9.97 9.97 0 0 1 10.53 4.12"/>
                   </svg>
                 ) : (
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
-                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/>
                   </svg>
                 )}
               </button>
@@ -191,22 +176,15 @@ export default function Login() {
                   onChange={handleChange}
                   required
                 />
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setShowConfirmPassword((prev) => !prev)}
-                >
+                <button type="button" className="password-toggle" onClick={() => setShowConfirmPassword((prev) => !prev)}>
                   {showConfirmPassword ? (
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M17.94 17.94a10.05 10.05 0 0 1-11.88-11.88"/>
-                      <path d="M2 2l20 20"/>
-                      <path d="M10.58 10.58a3 3 0 0 0 4.24 4.24"/>
-                      <path d="M9.88 5.88a9.97 9.97 0 0 1 10.53 4.12"/>
+                      <path d="M17.94 17.94a10.05 10.05 0 0 1-11.88-11.88"/><path d="M2 2l20 20"/>
+                      <path d="M10.58 10.58a3 3 0 0 0 4.24 4.24"/><path d="M9.88 5.88a9.97 9.97 0 0 1 10.53 4.12"/>
                     </svg>
                   ) : (
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
-                      <circle cx="12" cy="12" r="3"/>
+                      <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/>
                     </svg>
                   )}
                 </button>

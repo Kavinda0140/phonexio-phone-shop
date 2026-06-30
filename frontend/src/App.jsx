@@ -10,12 +10,19 @@ import Contact from './pages/Contact'
 import Login from './pages/Login'
 import Cart from './pages/Cart'
 
+// ── Admin ────────────────────────────────────────────────────────────────────
+import AdminRoute from './admin/AdminRoute'
+import AdminLayout from './admin/AdminLayout'
+import Dashboard from './admin/Dashboard'
+
 function App() {
   return (
     <CartProvider>
       <Router>
         <Routes>
           <Route path="/login" element={<Login />} />
+
+          {/* ── Customer-facing site ── */}
           <Route path="/" element={<MainLayout />}>
             <Route index element={<Home />} />
             <Route path="about" element={<About />} />
@@ -24,6 +31,20 @@ function App() {
             <Route path="contact" element={<Contact />} />
             <Route path="cart" element={<Cart />} />
           </Route>
+
+          {/* ── Admin dashboard (protected, role: admin only) ── */}
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AdminLayout />
+              </AdminRoute>
+            }
+          >
+            <Route index element={<Dashboard />} />
+            {/* Add more admin pages later: add-phone, phones, orders, users, settings */}
+          </Route>
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Router>

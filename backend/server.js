@@ -4,6 +4,7 @@ const cors = require('cors')
 const dotenv = require('dotenv')
 const authRoutes = require('./routes/auth')
 const cartRoutes = require('./routes/cart')
+const adminRoutes = require('./routes/admin')
 
 dotenv.config()
 
@@ -19,6 +20,7 @@ app.use(express.json())
 // Routes
 app.use('/api/auth', authRoutes)
 app.use('/api/cart', cartRoutes)
+app.use('/api/admin', adminRoutes)
 
 // Test route
 app.get('/', (req, res) => {
