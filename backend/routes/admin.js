@@ -45,4 +45,15 @@ router.get('/stats', protect, adminOnly, async (req, res) => {
   }
 })
 
+// ── GET /api/admin/users — All registered users (for Users management page) ─────
+router.get('/users', protect, adminOnly, async (req, res) => {
+  try {
+    const users = await User.find().select('-password').sort('-createdAt')
+    res.json(users)
+  } catch (err) {
+    console.error('❌ Admin users error:', err.message)
+    res.status(500).json({ message: 'Server error', error: err.message })
+  }
+})
+
 module.exports = router
