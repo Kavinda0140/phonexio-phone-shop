@@ -15,6 +15,8 @@ import AdminRoute from './admin/AdminRoute'
 import AdminLayout from './admin/AdminLayout'
 import Dashboard from './admin/Dashboard'
 import AddPhone from './admin/AddPhone'
+import ManagePhones from './admin/ManagePhones'
+import EditPhone from './admin/EditPhone'
 
 function App() {
   return (
@@ -44,6 +46,9 @@ function App() {
           >
             <Route index element={<Dashboard />} />
             <Route path="add-phone" element={<AddPhone />} />
+            <Route path="phones" element={<ManagePhones />} />
+            <Route path="manage-phones" element={<Navigate to="/admin/phones" replace />} />
+            <Route path="edit-phone/:id" element={<EditPhone />} />
             {/* Add more admin pages later: phones, orders, users, settings */}
           </Route>
 

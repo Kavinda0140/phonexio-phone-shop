@@ -33,9 +33,22 @@ export default function AddPhone() {
   })
 
   const [images, setImages] = useState([])
+  const [stockCount, setStockCount] = useState(0)
+  const [isNewArrival, setIsNewArrival] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [newPhoneId, setNewPhoneId] = useState(null)
+
+  const customColors = colors.filter((c) =>
+    !DEFAULT_COLORS.some((d) => d.name.toLowerCase() === c.name.toLowerCase())
+  )
+
+  const isSameColor = (a, b) =>
+    a?.name?.trim().toLowerCase() === b?.name?.trim().toLowerCase()
+
+  const isSelectedColor = (color) =>
+    colors.some((c) => isSameColor(c, color))
 
   // ── Storage option toggle ──────────────────────────────────────────────────
   const toggleStorage = (opt) => {
@@ -55,16 +68,24 @@ export default function AddPhone() {
 
   // ── Color toggle ────────────────────────────────────────────────────────────
   const toggleColor = (color) => {
-    const exists = colors.find((c) => c.name === color.name)
+    const exists = colors.find((c) => isSameColor(c, color))
     setColors((prev) =>
-      exists ? prev.filter((c) => c.name !== color.name) : [...prev, color]
+      exists ? prev.filter((c) => !isSameColor(c, color)) : [...prev, color]
     )
+  }
+
+  const resolveColorString = (value) => {
+    const test = new Option().style
+    test.color = value
+    return test.color || '#000000'
   }
 
   const addCustomColor = () => {
     const name = customColorName.trim()
-    if (name && !colors.find((c) => c.name === name)) {
-      setColors((prev) => [...prev, { name, hex: customColorHex }])
+    if (name && !colors.find((c) => isSameColor(c, { name }))) {
+      const hexSource = customColorHex && customColorHex !== '#000000' ? customColorHex : name
+      const hex = resolveColorString(hexSource)
+      setColors((prev) => [...prev, { name, hex }])
     }
     setCustomColorName('')
     setCustomColorHex('#000000')
@@ -94,6 +115,7 @@ export default function AddPhone() {
 
     if (!name.trim()) return setError('Phone name is required.')
     if (!basePrice || Number(basePrice) <= 0) return setError('Enter a valid base price.')
+    if (stockCount === '' || Number(stockCount) < 0) return setError('Enter a valid stock count.')
 
     setSaving(true)
     try {
@@ -110,6 +132,8 @@ export default function AddPhone() {
           description,
           basePrice: Number(basePrice),
           status,
+          stockCount: Number(stockCount),
+          isNewArrival: Boolean(isNewArrival),
           storageOptions,
           colors,
           specs,
@@ -123,6 +147,7 @@ export default function AddPhone() {
         setError(data.message || 'Failed to save listing.')
       } else {
         setSuccess('Phone listing saved successfully!')
+        setNewPhoneId(data.phone?.id || null)
         setTimeout(() => setSuccess(''), 1500)
       }
     } catch (err) {
@@ -161,7 +186,20 @@ export default function AddPhone() {
       </div>
 
       {error && <div className="ap-alert ap-alert--error">{error}</div>}
-      {success && <div className="ap-alert ap-alert--success">{success}</div>}
+      {success && (
+        <div className="ap-alert ap-alert--success">
+          {success}
+          {newPhoneId && (
+            <button
+              className="ap-btn ap-btn--link"
+              onClick={() => window.open(`/products/${newPhoneId}`, '_blank')}
+              style={{ marginLeft: 12 }}
+            >
+              View on Store
+            </button>
+          )}
+        </div>
+      )}
 
       {/* ── Row 1: General info + Pricing/Status ── */}
       <div className="ap-row">
@@ -223,6 +261,16 @@ export default function AddPhone() {
                 />
               </div>
             </div>
+            <div className="ap-field">
+              <label>Stock Count</label>
+              <input
+                type="number"
+                min="0"
+                placeholder="0"
+                value={stockCount}
+                onChange={(e) => setStockCount(e.target.value)}
+              />
+            </div>
             {basePrice > 0 && (
               <div className="ap-msrp-hint">
                 <Icon name="trending" />
@@ -250,6 +298,12 @@ export default function AddPhone() {
                   {opt.label}
                 </label>
               ))}
+            </div>
+            <div className="ap-field" style={{ marginTop: 12 }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <input type="checkbox" checked={isNewArrival} onChange={e => setIsNewArrival(e.target.checked)} />
+                Mark as New Arrival
+              </label>
             </div>
           </div>
         </div>
@@ -322,9 +376,12 @@ export default function AddPhone() {
               )
             })}
 
-            {colors.filter(c => !DEFAULT_COLORS.find(d => d.name === c.name)).map((c) => (
-              <button key={c.name} type="button" className="ap-color-item" onClick={() => toggleColor(c)}>
-                <span className="ap-color-swatch ap-color-swatch--active" style={{ background: c.hex }} />
+            {customColors.map((c) => (
+              <button key={`${c.name.toLowerCase()}-${c.hex}`} type="button" className="ap-color-item" onClick={() => toggleColor(c)}>
+                <span
+                  className={`ap-color-swatch ${isSelectedColor(c) ? 'ap-color-swatch--active' : ''}`}
+                  style={{ backgroundColor: c.hex, borderColor: c.hex }}
+                />
                 <span className="ap-color-name">{c.name}</span>
               </button>
             ))}

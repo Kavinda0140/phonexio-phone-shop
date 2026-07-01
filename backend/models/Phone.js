@@ -45,6 +45,15 @@ const phoneSchema = new mongoose.Schema(
       type: [String], // image URLs (uploaded files later)
       default: [],
     },
+    isNewArrival: {
+      type: Boolean,
+      default: false,
+    },
+    stockCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
