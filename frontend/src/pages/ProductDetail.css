@@ -24,6 +24,30 @@
   cursor: pointer;
 }
 
+/* ── Loading spinner ─────────────────────────────────────────────────────── */
+.products-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  gap: 16px;
+  color: var(--text-secondary);
+}
+
+.products-loading__spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--accent-cyan);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 /* ── Back button ─────────────────────────────────────────────────────────── */
 .pd-back {
   display: inline-flex;
@@ -59,50 +83,21 @@
   gap: 16px;
 }
 
-/* Main image */
+/* Main image — simple hover scale */
 .pd-main-img {
-  position: relative;
   width: 100%;
   aspect-ratio: 4 / 3.2;
   border-radius: 20px;
+  border: 1px solid var(--border-color);
   overflow: hidden;
-  cursor: crosshair;
-  border: 1px solid var(--border-color);
-  transition: border-color 0.2s;
-  background-size: 100% 100%;
-  background-position: center;
+  transform: scale(1);
+  transition: transform 0.35s ease, border-color 0.2s;
+  cursor: pointer;
 }
 
-.pd-main-img:hover {
-  border-color: rgba(0, 229, 255, 0.2);
-}
-
-/* Zoom effect: scale up background on hover */
-.pd-main-img--zoomed {
-  background-size: 200% 200% !important;
-  background-position: var(--zoom-x) var(--zoom-y) !important;
-  transition: background-position 0s, background-size 0.3s ease;
-}
-
-.pd-main-img:not(.pd-main-img--zoomed) {
-  transition: background-size 0.3s ease;
-}
-
-.pd-zoom-hint {
-  position: absolute;
-  bottom: 14px;
-  right: 14px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--border-color);
-  border-radius: 100px;
-  padding: 5px 12px;
-  font-size: 11px;
-  color: var(--text-secondary);
-  pointer-events: none;
+.pd-main-img--hovered {
+  transform: scale(1.04);
+  border-color: rgba(0, 229, 255, 0.25);
 }
 
 /* Thumbnails */
@@ -138,7 +133,6 @@
   gap: 0;
 }
 
-/* Badge */
 .pd-badge {
   display: inline-block;
   font-size: 11px;
@@ -246,6 +240,7 @@
 .pd-storage {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .pd-storage-btn {
@@ -292,6 +287,7 @@
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
+  font-family: 'Inter', sans-serif;
   transition: opacity 0.2s;
 }
 
@@ -308,6 +304,7 @@
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
+  font-family: 'Inter', sans-serif;
   transition: border-color 0.2s, background 0.2s;
 }
 
@@ -404,23 +401,17 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.2s;
   padding: 0;
   margin-top: 6px;
+  font-family: 'Inter', sans-serif;
 }
 
-.pd-write-review:hover {
-  opacity: 0.7;
-}
-
-/* Stars */
 .stars-row {
   display: inline-flex;
   gap: 2px;
   align-items: center;
 }
 
-/* Review cards */
 .pd-review-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -502,10 +493,6 @@
 @media (max-width: 600px) {
   .pd-specs {
     grid-template-columns: 1fr 1fr;
-  }
-
-  .pd-review-grid {
-    grid-template-columns: 1fr;
   }
 
   .pd-storage {

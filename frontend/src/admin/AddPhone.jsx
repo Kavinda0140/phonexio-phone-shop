@@ -123,7 +123,7 @@ export default function AddPhone() {
         setError(data.message || 'Failed to save listing.')
       } else {
         setSuccess('Phone listing saved successfully!')
-        setTimeout(() => navigate('/admin/phones'), 1200)
+        setTimeout(() => setSuccess(''), 1500)
       }
     } catch (err) {
       setError('Cannot connect to server.')
@@ -183,10 +183,16 @@ export default function AddPhone() {
             <div className="ap-field">
               <label>Brand</label>
               <select value={brand} onChange={(e) => setBrand(e.target.value)}>
-                <option>Phonexio Original</option>
-                <option>Phonexio Lite</option>
-                <option>Phonexio Pro Max</option>
-                <option>Third-Party</option>
+                <option>Apple</option>
+                <option>Samsung</option>
+                <option>Oppo</option>
+                <option>Redmi</option>
+                <option>Honor</option>
+                <option>Nokia</option>
+                <option>Google Pixel</option>
+                <option>Huawei</option>
+                <option>OnePlus</option>
+                <option>Xiaomi</option>
               </select>
             </div>
           </div>

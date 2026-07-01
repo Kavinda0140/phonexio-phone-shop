@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import './ProductFilters.css'
 
-const brands = ['Apple', 'Samsung', 'Google', 'OnePlus']
+const MAX_PRICE = 5000
 const featuresList = ['5G Support', 'Foldable', 'OLED Display']
-const MAX_PRICE = 2000
 
-export default function ProductFilters({ filters, onChange }) {
+export default function ProductFilters({ filters, onChange, brands = [] }) {
   const toggleBrand = (brand) => {
     const next = filters.brands.includes(brand)
       ? filters.brands.filter((b) => b !== brand)
@@ -20,28 +19,29 @@ export default function ProductFilters({ filters, onChange }) {
     onChange({ ...filters, features: next })
   }
 
-  const clearAll = () =>
-    onChange({ brands: [], maxPrice: MAX_PRICE, features: [] })
+  const clearAll = () => onChange({ brands: [], maxPrice: MAX_PRICE, features: [] })
 
   return (
     <aside className="product-filters">
       <h2 className="filters-heading">Filters</h2>
 
-      {/* Brand */}
-      <div className="filter-section">
-        <p className="filter-label">Brand</p>
-        {brands.map((b) => (
-          <label key={b} className="filter-checkbox">
-            <input
-              type="checkbox"
-              checked={filters.brands.includes(b)}
-              onChange={() => toggleBrand(b)}
-            />
-            <span className="checkmark" />
-            {b}
-          </label>
-        ))}
-      </div>
+      {/* Brand — dynamic from API */}
+      {brands.length > 0 && (
+        <div className="filter-section">
+          <p className="filter-label">Brand</p>
+          {brands.map((b) => (
+            <label key={b} className="filter-checkbox">
+              <input
+                type="checkbox"
+                checked={filters.brands.includes(b)}
+                onChange={() => toggleBrand(b)}
+              />
+              <span className="checkmark" />
+              {b}
+            </label>
+          ))}
+        </div>
+      )}
 
       {/* Price Range */}
       <div className="filter-section">
@@ -76,9 +76,7 @@ export default function ProductFilters({ filters, onChange }) {
         ))}
       </div>
 
-      <button className="clear-btn" onClick={clearAll}>
-        Clear All Filters
-      </button>
+      <button className="clear-btn" onClick={clearAll}>Clear All Filters</button>
     </aside>
   )
 }
