@@ -21,17 +21,19 @@ const shapePhone = (p) => ({
   id: p._id.toString(),            // ✅ string id for cart compatibility
   brand: p.brand || 'PhoneXio',
   name: p.name,
-  badge: p.status === 'live' ? 'New Arrival' : null,
+  isNewArrival: p.isNewArrival || false,
+  badge: p.isNewArrival ? 'New Arrival' : (p.status === 'live' ? 'New Arrival' : null),
   badgeColor: 'cyan',
   rating: 4.5,
   highlight: p.specs?.processor || '',
   price: p.basePrice,
   originalPrice: null,
+  stockCount: p.stockCount || 0,
   image: p.images?.[0] || null,    // first image for card thumbnail
   images: p.images || [],          // ✅ ALL images for detail page gallery
   detail: {
     name: p.name,
-    badge: p.status === 'live' ? 'New Arrival' : null,
+    badge: p.isNewArrival ? 'New Arrival' : (p.status === 'live' ? 'New Arrival' : null),
     description: p.description || '',
     price: p.basePrice,
     originalPrice: null,
@@ -53,17 +55,17 @@ const shapePhone = (p) => ({
 router.post('/', protect, adminOnly, async (req, res) => {
   try {
     const { name, brand, description, basePrice, status,
-            storageOptions, colors, specs, images } = req.body
+            storageOptions, colors, specs, images, stockCount } = req.body
     if (!name || !basePrice) {
       return res.status(400).json({ message: 'Phone name and base price are required' })
     }
     const phone = await Phone.create({
       name, brand, description, basePrice, status,
-      storageOptions, colors, specs, images,
+      storageOptions, colors, specs, images, stockCount,
       createdBy: req.userId,
     })
     console.log('✅ Phone created:', phone.name)
-    res.status(201).json({ message: 'Phone listing saved', phone })
+    res.status(201).json({ message: 'Phone listing saved', phone: shapePhone(phone) })
   } catch (err) {
     console.error('❌ Create phone error:', err.message)
     res.status(500).json({ message: 'Server error', error: err.message })
