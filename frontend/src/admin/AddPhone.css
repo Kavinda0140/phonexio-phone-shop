@@ -499,8 +499,25 @@
 /* ── Spec matrix ─────────────────────────────────────────────────────────── */
 .ap-matrix-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  width: 100%;
+}
+
+.ap-matrix-row .ap-field {
+  width: 100%;
+}
+
+.ap-matrix-row .ap-field input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .ap-matrix-row {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */

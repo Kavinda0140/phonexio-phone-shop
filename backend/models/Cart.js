@@ -2,29 +2,14 @@ const mongoose = require('mongoose')
 
 const cartItemSchema = new mongoose.Schema({
   productId: {
-    type: Number,
+    type: String,      // ✅ String (MongoDB ObjectId as string)
     required: true,
   },
-  name: {
-    type: String,
-    required: true,
-  },
-  brand: {
-    type: String,
-  },
-  price: {
-    type: Number,
-    required: true,
-  },
-  image: {
-    type: String,
-  },
-  quantity: {
-    type: Number,
-    required: true,
-    default: 1,
-    min: 1,
-  },
+  name: { type: String, required: true },
+  brand: { type: String },
+  price: { type: Number, required: true },
+  image: { type: String },
+  quantity: { type: Number, required: true, default: 1, min: 1 },
 })
 
 const cartSchema = new mongoose.Schema(
@@ -33,7 +18,7 @@ const cartSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
-      unique: true, // one cart per user
+      unique: true,
     },
     items: [cartItemSchema],
   },

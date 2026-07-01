@@ -1,21 +1,48 @@
-import { useState, useMemo } from 'react'
-import { allProducts } from '../services/productService'
+import { useState, useEffect, useMemo } from 'react'
 import ProductFilters from '../components/ProductFilters'
 import ProductCard from '../components/ProductCard'
 import Pagination from '../components/Pagination'
 import './Products.css'
 
+const API = 'http://localhost:5000/api/phones'
 const PER_PAGE = 6
 
 const defaultFilters = {
   brands: [],
-  maxPrice: 2000,
+  maxPrice: 5000,
   features: [],
 }
 
 export default function Products() {
+  const [allProducts, setAllProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [filters, setFilters] = useState(defaultFilters)
   const [page, setPage] = useState(1)
+
+  // Fetch phones from backend
+  useEffect(() => {
+    const fetchPhones = async () => {
+      try {
+        setLoading(true)
+        const token = localStorage.getItem('token')
+        const res = await fetch(API, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        })
+        const data = await res.json()
+        if (res.ok) {
+          setAllProducts(data.phones)
+        } else {
+          setError('Failed to load products.')
+        }
+      } catch (err) {
+        setError('Cannot connect to server.')
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchPhones()
+  }, [])
 
   const filtered = useMemo(() => {
     return allProducts.filter((p) => {
@@ -23,7 +50,7 @@ export default function Products() {
       if (p.price > filters.maxPrice) return false
       return true
     })
-  }, [filters])
+  }, [allProducts, filters])
 
   const totalPages = Math.ceil(filtered.length / PER_PAGE)
   const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
@@ -33,22 +60,36 @@ export default function Products() {
     setPage(1)
   }
 
+  // Get unique brands from fetched phones
+  const availableBrands = [...new Set(allProducts.map(p => p.brand))].filter(Boolean)
+
   return (
     <div className="products-page">
       <div className="container products-layout">
-        {/* Left sidebar */}
-        <ProductFilters filters={filters} onChange={handleFilterChange} />
+        <ProductFilters
+          filters={filters}
+          onChange={handleFilterChange}
+          brands={availableBrands}
+        />
 
-        {/* Right content */}
         <div className="products-main">
           <div className="products-header">
             <h1 className="products-title">Explore Devices</h1>
             <span className="products-count">
-              Showing {filtered.length} products
+              {loading ? 'Loading...' : `Showing ${filtered.length} products`}
             </span>
           </div>
 
-          {paginated.length > 0 ? (
+          {loading ? (
+            <div className="products-loading">
+              <div className="products-loading__spinner" />
+              <p>Loading products...</p>
+            </div>
+          ) : error ? (
+            <div className="products-error">
+              <p>{error}</p>
+            </div>
+          ) : paginated.length > 0 ? (
             <div className="products-grid">
               {paginated.map((p) => (
                 <ProductCard key={p.id} product={p} />
@@ -67,7 +108,10 @@ export default function Products() {
             <Pagination
               current={page}
               total={totalPages}
-              onChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+              onChange={(p) => {
+                setPage(p)
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
             />
           )}
         </div>
