@@ -3,6 +3,7 @@ const router = express.Router()
 const User = require('../models/User')
 const Cart = require('../models/Cart')
 const protect = require('../middleware/auth')
+const bcrypt = require('bcryptjs')
 
 // Middleware: only allow role === 'admin'
 const adminOnly = async (req, res, next) => {
@@ -52,6 +53,49 @@ router.get('/users', protect, adminOnly, async (req, res) => {
     res.json(users)
   } catch (err) {
     console.error('❌ Admin users error:', err.message)
+    res.status(500).json({ message: 'Server error', error: err.message })
+  }
+})
+
+// ── POST /api/admin/add-admin — Create a new Admin account (Admin-only) ────────
+router.post('/add-admin', protect, adminOnly, async (req, res) => {
+  try {
+    const { name, email, password } = req.body
+
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: 'Name, email and password are all required' })
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters' })
+    }
+
+    const existing = await User.findOne({ email: email.toLowerCase().trim() })
+    if (existing) {
+      return res.status(400).json({ message: 'A user with this email already exists' })
+    }
+
+    const salt = await bcrypt.genSalt(10)
+    const hashedPassword = await bcrypt.hash(password, salt)
+
+    const newAdmin = await User.create({
+      name: name.trim(),
+      email: email.toLowerCase().trim(),
+      password: hashedPassword,
+      role: 'admin',
+    })
+
+    res.status(201).json({
+      message: 'Admin account created successfully',
+      user: {
+        _id: newAdmin._id,
+        name: newAdmin.name,
+        email: newAdmin.email,
+        role: newAdmin.role,
+        createdAt: newAdmin.createdAt,
+      },
+    })
+  } catch (err) {
+    console.error('❌ Add admin error:', err.message)
     res.status(500).json({ message: 'Server error', error: err.message })
   }
 })
