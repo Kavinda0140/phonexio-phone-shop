@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import './Footer.css'
 
 export default function Footer() {
@@ -18,21 +19,22 @@ export default function Footer() {
           </div>
 
           <div className="footer-links-group">
-            <h5>Company</h5>
+            <h5>Go to</h5>
             <ul>
-              <li><a href="#">About Us</a></li>
-              <li><a href="#">Careers</a></li>
+              <li><Link to="/Home">Home</Link></li>
+              <li><Link to="/Products">Products</Link></li>
+              <li><Link to="/about">About Us</Link></li>
               <li><a href="#">Press Kit</a></li>
             </ul>
           </div>
 
           <div className="footer-links-group">
-            <h5>Support</h5>
+            <h5>Customer Care</h5>
             <ul>
-              <li><a href="#">Privacy Policy</a></li>
-              <li><a href="#">Terms of Service</a></li>
+              <li><Link to="/privacy-policy">Privacy Policy</Link></li>
+              <li><Link to="/terms-of-service">Terms of Service</Link></li>
               <li><a href="#">Shipping Info</a></li>
-              <li><a href="#">Contact Us</a></li>
+              <li><Link to="/contact">Contact Us</Link></li>
             </ul>
           </div>
 

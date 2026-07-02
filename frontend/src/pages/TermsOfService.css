@@ -1,0 +1,279 @@
+.tos-page {
+  padding: 28px 24px 100px;
+  max-width: 1000px;
+}
+
+/* ── Back to Home (same pattern as other legal pages) ───────────────────── */
+.tos-back-bar {
+  margin-bottom: 24px;
+}
+
+.tos-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: color 0.2s;
+}
+
+.tos-back-link:hover {
+  color: var(--accent-cyan);
+}
+
+.tos-back-link__arrow {
+  font-size: 16px;
+  transition: transform 0.2s;
+}
+
+.tos-back-link:hover .tos-back-link__arrow {
+  transform: translateX(-3px);
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.tos-header {
+  text-align: left;
+  margin-bottom: 36px;
+}
+
+.tos-eyebrow {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  margin-bottom: 10px;
+}
+
+.tos-header h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+.tos-header__desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  max-width: 560px;
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+
+.tos-updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ── Layout: sticky TOC + content ───────────────────────────────────────── */
+.tos-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 32px;
+  align-items: start;
+  text-align: left;
+}
+
+.tos-toc {
+  position: sticky;
+  top: 24px;
+}
+
+.tos-toc__label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.tos-toc nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 2px solid var(--border-color);
+}
+
+.tos-toc__item {
+  text-align: left;
+  background: none;
+  border: none;
+  border-left: 2px solid transparent;
+  margin-left: -2px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.tos-toc__item:hover {
+  color: var(--text-primary);
+}
+
+.tos-toc__item--active {
+  color: var(--accent-cyan);
+  font-weight: 700;
+  border-left-color: var(--accent-cyan);
+}
+
+/* ── Content cards ───────────────────────────────────────────────────────── */
+.tos-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tos-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 28px;
+  scroll-margin-top: 24px;
+}
+
+.tos-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+}
+
+.tos-card h2 svg {
+  color: var(--accent-cyan);
+  flex-shrink: 0;
+}
+
+.tos-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.75;
+  margin-bottom: 12px;
+}
+
+.tos-card p:last-child {
+  margin-bottom: 0;
+}
+
+.tos-card a {
+  color: var(--accent-cyan);
+  text-decoration: underline;
+}
+
+.tos-subheading {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+/* ── Bullets ─────────────────────────────────────────────────────────────── */
+.tos-bullets {
+  list-style: disc;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tos-bullets li {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ── Note callout ────────────────────────────────────────────────────────── */
+.tos-note {
+  background: var(--accent-cyan-dim);
+  border: 1px solid var(--border-accent);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+/* ── Two column subsections ─────────────────────────────────────────────── */
+.tos-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+/* ── Usage cards (Shipping/Returns) ─────────────────────────────────────── */
+.tos-usage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.tos-usage-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.tos-usage-card__title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.tos-usage-card__text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+
+.tos-inline-link {
+  margin-top: 4px;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 800px) {
+  .tos-layout {
+    grid-template-columns: 1fr;
+  }
+  .tos-toc {
+    position: relative;
+    top: 0;
+  }
+  .tos-toc nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-left: none;
+    gap: 8px;
+  }
+  .tos-toc__item {
+    border: 1px solid var(--border-color);
+    border-radius: 100px;
+    margin-left: 0;
+  }
+  .tos-toc__item--active {
+    border-color: var(--accent-cyan);
+    background: var(--accent-cyan-dim);
+  }
+  .tos-two-col,
+  .tos-usage-grid {
+    grid-template-columns: 1fr;
+  }
+}

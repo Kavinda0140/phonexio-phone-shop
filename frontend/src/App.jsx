@@ -4,11 +4,14 @@ import { CartProvider } from './context/CartContext'
 import MainLayout from './layouts/MainLayout'
 import Home from './pages/Home'
 import About from './pages/About'
+import PrivacyPolicy from './pages/PrivacyPolicy'
+import TermsOfService from './pages/TermsOfService'
 import Products from './pages/Products'
 import ProductDetail from './pages/ProductDetail'
 import Contact from './pages/Contact'
 import Login from './pages/Login'
 import Cart from './pages/Cart'
+import ScrollToTop from './components/ScrollToTop'
 
 // ── Admin ────────────────────────────────────────────────────────────────────
 import AdminRoute from './admin/AdminRoute'
@@ -25,6 +28,7 @@ function App() {
   return (
     <CartProvider>
       <Router>
+        <ScrollToTop />
         <Routes>
           <Route path="/login" element={<Login />} />
 
@@ -32,6 +36,8 @@ function App() {
           <Route path="/" element={<MainLayout />}>
             <Route index element={<Home />} />
             <Route path="about" element={<About />} />
+            <Route path="privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="terms-of-service" element={<TermsOfService />} />
             <Route path="products" element={<Products />} />
             <Route path="products/:id" element={<ProductDetail />} />
             <Route path="contact" element={<Contact />} />
