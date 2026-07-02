@@ -6,6 +6,8 @@ const messageSchema = new mongoose.Schema(
     email: { type: String, required: true },
     message: { type: String, required: true },
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    sender: { type: String, enum: ['customer', 'admin'], default: 'customer' },
+    replyTo: { type: mongoose.Schema.Types.ObjectId, ref: 'Message' },
   },
   { timestamps: true }
 )

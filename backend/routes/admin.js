@@ -82,6 +82,36 @@ router.get('/messages', protect, adminOnly, async (req, res) => {
   }
 })
 
+// ── POST /api/admin/messages/:id/reply — Admin reply to a customer message ─────
+router.post('/messages/:id/reply', protect, adminOnly, async (req, res) => {
+  try {
+    const { reply } = req.body
+    if (!reply || !reply.trim()) {
+      return res.status(400).json({ message: 'Reply message is required' })
+    }
+
+    const originalMessage = await Message.findById(req.params.id)
+    if (!originalMessage) {
+      return res.status(404).json({ message: 'Message not found' })
+    }
+
+    const adminUser = await User.findById(req.userId)
+    const replyMessage = await Message.create({
+      name: adminUser?.name || 'Admin',
+      email: originalMessage.email,
+      message: reply.trim(),
+      userId: req.userId,
+      sender: 'admin',
+      replyTo: originalMessage._id,
+    })
+
+    res.status(201).json({ message: 'Reply sent successfully', data: replyMessage })
+  } catch (err) {
+    console.error('❌ Admin reply error:', err.message)
+    res.status(500).json({ message: 'Server error', error: err.message })
+  }
+})
+
 // ── POST /api/admin/add-admin — Create a new Admin account (Super Admin-only) ────
 router.post('/add-admin', protect, superAdminOnly, async (req, res) => {
   try {
