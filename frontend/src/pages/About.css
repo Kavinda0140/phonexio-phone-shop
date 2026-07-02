@@ -1,0 +1,402 @@
+.about-page {
+  padding-bottom: 80px;
+}
+
+/* ── Back to Home ────────────────────────────────────────────────────────── */
+.about-back-bar {
+  padding-top: 28px;
+}
+
+.about-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary); /* suduwa */
+  transition: color 0.2s;
+}
+
+.about-back-link:hover {
+  color: var(--accent-cyan); /* cursor eka gennama nilpata */
+}
+
+.about-back-link__arrow {
+  font-size: 16px;
+  transition: transform 0.2s;
+}
+
+.about-back-link:hover .about-back-link__arrow {
+  transform: translateX(-3px);
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────────────── */
+.about-hero {
+  padding: 90px 0 60px;
+  text-align: left;
+}
+
+.about-badge {
+  display: inline-block;
+  background: linear-gradient(90deg, var(--accent-purple), #ec4899);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 100px;
+  margin-bottom: 20px;
+}
+
+.about-hero__title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text-primary);
+  max-width: 640px;
+  margin-bottom: 20px;
+}
+
+.about-hero__desc {
+  font-size: 15px;
+  color: var(--text-secondary);
+  max-width: 560px;
+  line-height: 1.7;
+  margin-bottom: 32px;
+}
+
+.about-hero__actions {
+  display: flex;
+  gap: 12px;
+}
+
+.about-btn {
+  padding: 13px 26px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: opacity 0.2s;
+}
+
+.about-btn--primary {
+  background: var(--text-primary);
+  color: #08111f;
+  border: none;
+}
+
+.about-btn--outline {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.about-btn:hover {
+  opacity: 0.85;
+}
+
+/* ── From Garage to Global ──────────────────────────────────────────────── */
+.about-story {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  padding: 60px 24px;
+}
+
+.about-story__media {
+  position: relative;
+}
+
+.about-story__photo {
+  width: 100%;
+  aspect-ratio: 4 / 3.4;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #1a2236, #0d1220);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.about-story__photo-icon {
+  font-size: 40px;
+  opacity: 0.25;
+}
+
+.about-story__badge {
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+  background: rgba(8, 17, 39, 0.85);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 10px 16px;
+}
+
+.about-story__badge-year {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.about-story__badge-label {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.about-story__title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+.about-story__divider {
+  width: 48px;
+  height: 3px;
+  background: var(--accent-purple);
+  border-radius: 100px;
+  margin-bottom: 20px;
+}
+
+.about-story__content p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.75;
+  margin-bottom: 16px;
+}
+
+.about-story__stats {
+  display: flex;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.about-stat-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 14px 20px;
+  flex: 1;
+}
+
+.about-stat-box__value {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.about-stat-box__label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ── Section heading (shared) ───────────────────────────────────────────── */
+.about-section-heading {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.about-section-heading h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.about-section-heading p {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* ── DNA cards ───────────────────────────────────────────────────────────── */
+.about-dna {
+  padding: 80px 24px;
+}
+
+.about-dna__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.about-dna-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 26px;
+  position: relative;
+  overflow: hidden;
+}
+
+.about-dna-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 16px 0 10px;
+}
+
+.about-dna-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.about-dna-card__icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.about-dna-card--quality .about-dna-card__icon {
+  background: var(--accent-cyan-dim);
+  color: var(--accent-cyan);
+}
+
+.about-dna-card--innovation .about-dna-card__icon {
+  background: var(--accent-purple-dim);
+  color: var(--accent-purple);
+}
+
+.about-dna-card--sustainability .about-dna-card__icon {
+  background: rgba(52, 211, 153, 0.15);
+  color: #34d399;
+}
+
+/* ── Global Presence ─────────────────────────────────────────────────────── */
+.about-presence {
+  padding: 60px 24px 20px;
+}
+
+.about-presence__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 30px;
+  text-align: left;
+}
+
+.about-presence__header h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.about-presence__header p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  max-width: 420px;
+}
+
+.about-presence__stats {
+  display: flex;
+  gap: 12px;
+}
+
+.about-stat-box--inline {
+  text-align: center;
+  min-width: 100px;
+}
+
+/* ── Map mock frame ──────────────────────────────────────────────────────── */
+.about-map-frame {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.about-map-frame__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.about-map-frame__dots {
+  display: flex;
+  gap: 6px;
+}
+
+.about-map-frame__dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  display: inline-block;
+}
+
+.about-map-frame__body {
+  position: relative;
+  aspect-ratio: 16 / 8;
+  background:
+    radial-gradient(circle at 20% 40%, rgba(0, 229, 255, 0.08), transparent 40%),
+    radial-gradient(circle at 80% 60%, rgba(168, 85, 247, 0.08), transparent 40%),
+    var(--bg-secondary);
+}
+
+.about-map-pin {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 0 6px var(--accent-cyan-dim);
+  transform: translate(-50%, -50%);
+}
+
+.about-map-pin__label {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .about-story {
+    grid-template-columns: 1fr;
+  }
+  .about-dna__grid {
+    grid-template-columns: 1fr;
+  }
+  .about-hero__title {
+    font-size: 34px;
+  }
+  .about-presence__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

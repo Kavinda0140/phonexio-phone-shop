@@ -1,0 +1,275 @@
+.privacy-page {
+  padding: 28px 24px 100px;
+  max-width: 800px;
+}
+
+/* ── Back to Home (same pattern as About page) ──────────────────────────── */
+.privacy-back-bar {
+  margin-bottom: 24px;
+}
+
+.privacy-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: color 0.2s;
+}
+
+.privacy-back-link:hover {
+  color: var(--accent-cyan);
+}
+
+.privacy-back-link__arrow {
+  font-size: 16px;
+  transition: transform 0.2s;
+}
+
+.privacy-back-link:hover .privacy-back-link__arrow {
+  transform: translateX(-3px);
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.privacy-header {
+  text-align: left;
+  margin-bottom: 32px;
+}
+
+.privacy-header h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.privacy-updated {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.privacy-header__divider {
+  width: 56px;
+  height: 3px;
+  background: var(--accent-cyan);
+  border-radius: 100px;
+}
+
+/* ── Commitment card ─────────────────────────────────────────────────────── */
+.privacy-commitment {
+  display: flex;
+  gap: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 40px;
+  text-align: left;
+}
+
+.privacy-commitment__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--accent-cyan-dim);
+  color: var(--accent-cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.privacy-commitment h2 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.privacy-commitment p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* ── Sections ────────────────────────────────────────────────────────────── */
+.privacy-section {
+  text-align: left;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.privacy-section:last-of-type {
+  border-bottom: none;
+}
+
+.privacy-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+}
+
+.privacy-section__num {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  background: var(--accent-cyan-dim);
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+
+.privacy-section__intro {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+/* ── Checklist ───────────────────────────────────────────────────────────── */
+.privacy-checklist {
+  list-style: none;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.privacy-checklist li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.privacy-checklist__icon {
+  color: var(--accent-cyan);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.privacy-checklist li span:last-child {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.privacy-checklist strong {
+  color: var(--text-primary);
+}
+
+/* ── Usage cards ─────────────────────────────────────────────────────────── */
+.privacy-usage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.privacy-usage-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.privacy-usage-card__title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-purple);
+  margin-bottom: 8px;
+}
+
+.privacy-usage-card__text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ── Rights pills ────────────────────────────────────────────────────────── */
+.privacy-rights-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.privacy-rights-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 100px;
+}
+
+/* ── Privacy Inquiries CTA ───────────────────────────────────────────────── */
+.privacy-cta {
+  background: #0a0e1a;
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  padding: 32px;
+  margin-top: 20px;
+  text-align: left;
+}
+
+.privacy-cta h3 {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.privacy-cta p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 18px;
+  max-width: 480px;
+}
+
+.privacy-cta__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.privacy-cta__row svg {
+  color: var(--accent-cyan);
+  flex-shrink: 0;
+}
+
+.privacy-cta__btn {
+  margin-top: 12px;
+  background: var(--accent-cyan);
+  color: #000;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 22px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .privacy-usage-grid {
+    grid-template-columns: 1fr;
+  }
+  .privacy-commitment {
+    flex-direction: column;
+  }
+}
