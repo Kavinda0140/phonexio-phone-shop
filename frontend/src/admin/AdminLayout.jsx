@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { NavLink, useNavigate, Outlet } from 'react-router-dom'
 import './AdminLayout.css'
+
+const SERVER_ORIGIN = 'http://localhost:5000'
 
 const NAV_ITEMS = [
   { to: '/admin', label: 'Dashboard', icon: 'grid', end: true },
@@ -30,8 +32,18 @@ function Icon({ name }) {
 
 export default function AdminLayout() {
   const navigate = useNavigate()
-  const user = JSON.parse(localStorage.getItem('user') || 'null')
+  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user') || 'null'))
   const [collapsed, setCollapsed] = useState(false)
+
+  useEffect(() => {
+    const refreshUser = () => setUser(JSON.parse(localStorage.getItem('user') || 'null'))
+    window.addEventListener('storage', refreshUser)
+    window.addEventListener('userUpdated', refreshUser)
+    return () => {
+      window.removeEventListener('storage', refreshUser)
+      window.removeEventListener('userUpdated', refreshUser)
+    }
+  }, [])
 
   const handleLogout = () => {
     localStorage.removeItem('token')
@@ -66,14 +78,24 @@ export default function AdminLayout() {
 
         <div className="admin-sidebar__footer">
           <div className="admin-user">
-            <div className="admin-user__avatar">
-              {user?.name ? user.name.charAt(0).toUpperCase() : 'A'}
-            </div>
-            <div className="admin-user__info">
-              <p className="admin-user__name">{user?.name || 'Admin'}</p>
-              <p className="admin-user__role">Chief Administrator</p>
-            </div>
-          </div>
+  {user?.profilePicture ? (
+    <img
+      src={`${SERVER_ORIGIN}${user.profilePicture}`}
+      alt={user.name}
+      className="admin-user__avatar admin-user__avatar--img"
+    />
+  ) : (
+    <div className="admin-user__avatar">
+      {user?.name ? user.name.charAt(0).toUpperCase() : 'A'}
+    </div>
+  )}
+  <div className="admin-user__info">
+    <p className="admin-user__name">{user?.name || 'Admin'}</p>
+    <p className="admin-user__role">
+      {user?.isSuperAdmin ? 'Super Admin' : 'Chief Administrator'}
+    </p>
+  </div>
+</div>
           <button className="admin-logout-btn" onClick={handleLogout}>
             <Icon name="logout" />
             Logout

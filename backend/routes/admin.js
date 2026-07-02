@@ -18,6 +18,19 @@ const adminOnly = async (req, res, next) => {
   }
 }
 
+// Middleware: only allow the Super Admin (isSuperAdmin: true) — used for creating other admins
+const superAdminOnly = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.userId)
+    if (!user || !user.isSuperAdmin) {
+      return res.status(403).json({ message: 'Only the Super Admin can perform this action' })
+    }
+    next()
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message })
+  }
+}
+
 // ── GET /api/admin/stats — Dashboard overview numbers ───────────────────────────
 router.get('/stats', protect, adminOnly, async (req, res) => {
   try {
@@ -57,8 +70,8 @@ router.get('/users', protect, adminOnly, async (req, res) => {
   }
 })
 
-// ── POST /api/admin/add-admin — Create a new Admin account (Admin-only) ────────
-router.post('/add-admin', protect, adminOnly, async (req, res) => {
+// ── POST /api/admin/add-admin — Create a new Admin account (Super Admin-only) ────
+router.post('/add-admin', protect, superAdminOnly, async (req, res) => {
   try {
     const { name, email, password } = req.body
 
@@ -82,6 +95,7 @@ router.post('/add-admin', protect, adminOnly, async (req, res) => {
       email: email.toLowerCase().trim(),
       password: hashedPassword,
       role: 'admin',
+      isSuperAdmin: false, // 👈 admins created from the panel are never Super Admin
     })
 
     res.status(201).json({
@@ -91,6 +105,7 @@ router.post('/add-admin', protect, adminOnly, async (req, res) => {
         name: newAdmin.name,
         email: newAdmin.email,
         role: newAdmin.role,
+        isSuperAdmin: newAdmin.isSuperAdmin,
         createdAt: newAdmin.createdAt,
       },
     })

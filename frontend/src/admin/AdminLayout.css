@@ -107,6 +107,10 @@
   color: var(--text-muted);
 }
 
+.admin-user__avatar--img {
+  object-fit: cover;
+}
+
 .admin-logout-btn {
   display: flex;
   align-items: center;
