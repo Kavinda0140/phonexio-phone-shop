@@ -2,6 +2,7 @@ const express = require('express')
 const router = express.Router()
 const jwt = require('jsonwebtoken')
 const bcrypt = require('bcryptjs')
+const upload = require('../middleware/upload')
 const User = require('../models/User')
 const protect = require('../middleware/auth')
 
@@ -47,6 +48,8 @@ router.post('/register', async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        isSuperAdmin: user.isSuperAdmin, // always false for public register
+        profilePicture: user.profilePicture || '',
       },
     })
   } catch (err) {
@@ -76,7 +79,7 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ message: 'Invalid email or password' })
     }
 
-    console.log('✅ Login successful:', user.name, '| role:', user.role)
+    console.log('✅ Login successful:', user.name, '| role:', user.role, '| superAdmin:', user.isSuperAdmin)
 
     res.json({
       message: 'Login successful',
@@ -86,6 +89,8 @@ router.post('/login', async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role, // 👈 frontend uses this to decide where to redirect
+        isSuperAdmin: user.isSuperAdmin, // 👈 frontend uses this to show/hide "Add Admin"
+        profilePicture: user.profilePicture || '',
       },
     })
   } catch (err) {
@@ -123,6 +128,31 @@ router.put('/change-password', protect, async (req, res) => {
     res.json({ message: 'Password updated successfully' })
   } catch (err) {
     console.error('❌ Change password error:', err.message)
+    res.status(500).json({ message: 'Server error', error: err.message })
+  }
+})
+
+// ── PUT /api/auth/upload-profile-picture — upload/replace profile picture ──────
+router.put('/upload-profile-picture', protect, upload.single('profilePicture'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: 'No image file uploaded' })
+    }
+
+    const user = await User.findById(req.userId)
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' })
+    }
+
+    user.profilePicture = `/uploads/profile-pictures/${req.file.filename}`
+    await user.save()
+
+    res.json({
+      message: 'Profile picture updated successfully',
+      profilePicture: user.profilePicture,
+    })
+  } catch (err) {
+    console.error('❌ Upload profile picture error:', err.message)
     res.status(500).json({ message: 'Server error', error: err.message })
   }
 })

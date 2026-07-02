@@ -2,6 +2,7 @@ const express = require('express')
 const mongoose = require('mongoose')
 const cors = require('cors')
 const dotenv = require('dotenv')
+const path = require('path')
 const authRoutes = require('./routes/auth')
 const cartRoutes = require('./routes/cart')
 const adminRoutes = require('./routes/admin')
@@ -17,6 +18,9 @@ app.use(cors({
   credentials: true,
 }))
 app.use(express.json({ limit: '10mb' })) // allow base64 images
+
+// Serve uploaded files (profile pictures, etc.) statically
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
 
 // Routes
 app.use('/api/auth', authRoutes)

@@ -1,4 +1,4 @@
-// ── One-time script to create the first Admin account ──────────────────────────
+// ── One-time script to create (or upgrade) the first Admin account ─────────────
 // Run this ONCE from the backend folder: node seedAdmin.js
 // Admin credentials are read from .env (never hardcoded / never committed)
 
@@ -26,8 +26,17 @@ async function seedAdmin() {
     console.log('✅ MongoDB connected')
 
     const existing = await User.findOne({ email: ADMIN_DATA.email })
+
     if (existing) {
-      console.log('⚠️  Admin already exists:', existing.email)
+      // Already exists — make sure it's marked as the Super Admin
+      if (!existing.isSuperAdmin) {
+        existing.isSuperAdmin = true
+        existing.role = 'admin'
+        await existing.save()
+        console.log('🔧 Existing admin upgraded to Super Admin:', existing.email)
+      } else {
+        console.log('⚠️  Admin already exists and is already Super Admin:', existing.email)
+      }
       process.exit()
     }
 
@@ -39,11 +48,13 @@ async function seedAdmin() {
       email: ADMIN_DATA.email,
       password: hashedPassword,
       role: 'admin',
+      isSuperAdmin: true, // 👈 the very first admin (from .env) is always the Super Admin
     })
 
-    console.log('🎉 Admin account created successfully!')
+    console.log('🎉 Super Admin account created successfully!')
     console.log('   Email:', admin.email)
     console.log('   Role:', admin.role)
+    console.log('   Super Admin:', admin.isSuperAdmin)
 
     process.exit()
   } catch (err) {

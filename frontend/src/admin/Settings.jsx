@@ -1,13 +1,14 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import './Settings.css'
 
 const API = 'http://localhost:5000/api/auth'
 const API_ADMIN = 'http://localhost:5000/api/admin'
+const SERVER_ORIGIN = 'http://localhost:5000'
 
 const NAV_SECTIONS = [
   { id: 'general', label: 'General', icon: 'sliders' },
   { id: 'security', label: 'Security', icon: 'shield' },
-  { id: 'admins', label: 'Add Admin', icon: 'userplus' },
+  { id: 'admins', label: 'Add Admin', icon: 'userplus', superAdminOnly: true },
   { id: 'notifications', label: 'Notifications', icon: 'bell' },
   { id: 'preferences', label: 'System Preferences', icon: 'settings' },
 ]
@@ -52,9 +53,58 @@ const DEFAULT_PREFS = {
 }
 
 export default function Settings() {
-  const user = JSON.parse(localStorage.getItem('user') || 'null')
+  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user') || 'null'))
+  const isSuperAdmin = user?.isSuperAdmin === true
+  const visibleNavSections = NAV_SECTIONS.filter((s) => !s.superAdminOnly || isSuperAdmin)
   const [activeSection, setActiveSection] = useState('general')
   const [prefs, setPrefs] = useState(DEFAULT_PREFS)
+  const [profileUploadError, setProfileUploadError] = useState('')
+  const [profileUploadLoading, setProfileUploadLoading] = useState(false)
+  const fileInputRef = useRef(null)
+
+  const handleAvatarClick = () => {
+    fileInputRef.current?.click()
+  }
+
+  const handleProfilePictureChange = async (event) => {
+    setProfileUploadError('')
+    const file = event.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setProfileUploadError('Please select a valid image file.')
+      return
+    }
+
+    setProfileUploadLoading(true)
+    try {
+      const token = localStorage.getItem('token')
+      const formData = new FormData()
+      formData.append('profilePicture', file)
+
+      const res = await fetch(`${API}/upload-profile-picture`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      })
+
+      const data = await res.json()
+      if (!res.ok) {
+        setProfileUploadError(data.message || 'Failed to upload profile picture.')
+      } else {
+        const updatedUser = { ...user, profilePicture: data.profilePicture }
+        setUser(updatedUser)
+        localStorage.setItem('user', JSON.stringify(updatedUser))
+        window.dispatchEvent(new Event('userUpdated'))
+      }
+    } catch (err) {
+      setProfileUploadError('Upload failed. Please try again.')
+    } finally {
+      setProfileUploadLoading(false)
+      event.target.value = ''
+    }
+  }
 
   // Non-critical preferences persisted locally (no backend model yet)
   useEffect(() => {
@@ -175,17 +225,53 @@ export default function Settings() {
         {/* ── Sidebar ── */}
         <div className="settings-sidebar">
           <div className="settings-profile-card">
-            <div className="settings-profile-avatar">
-              {user?.name ? user.name.charAt(0).toUpperCase() : 'A'}
+            <div className="settings-profile-avatar-wrap">
+              {user?.profilePicture ? (
+                <img
+                  src={`${SERVER_ORIGIN}${user.profilePicture}`}
+                  alt={user.name || 'Admin'}
+                  className="settings-profile-avatar settings-profile-avatar--img"
+                />
+              ) : (
+                <div className="settings-profile-avatar">
+                  {user?.name ? user.name.charAt(0).toUpperCase() : 'A'}
+                </div>
+              )}
+              <button
+                type="button"
+                className="settings-profile-edit-btn"
+                onClick={handleAvatarClick}
+                title="Upload profile picture"
+                disabled={profileUploadLoading}
+              >
+                {profileUploadLoading ? (
+                  <span className="settings-profile-edit-spinner" />
+                ) : (
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 5v14" />
+                    <path d="M5 12h14" />
+                  </svg>
+                )}
+              </button>
             </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleProfilePictureChange}
+              style={{ display: 'none' }}
+            />
             <div>
               <p className="settings-profile-name">{user?.name || 'Admin'}</p>
               <p className="settings-profile-role">Super Admin Access</p>
             </div>
           </div>
+          {profileUploadError && (
+            <p className="settings-picture-error">{profileUploadError}</p>
+          )}
 
           <nav className="settings-nav">
-            {NAV_SECTIONS.map((s) => (
+            {visibleNavSections.map((s) => (
               <button
                 key={s.id}
                 className={`settings-nav__item ${activeSection === s.id ? 'settings-nav__item--active' : ''}`}
@@ -243,6 +329,7 @@ export default function Settings() {
               <select value={prefs.region} onChange={(e) => updatePref('region', e.target.value)}>
                 <option>North America (East)</option>
                 <option>North America (West)</option>
+                <option>Sri Lanka</option>
                 <option>Europe</option>
                 <option>Asia Pacific</option>
                 <option>South Asia</option>
@@ -300,7 +387,8 @@ export default function Settings() {
             </div>
           </div>
 
-          {/* Add Admin */}
+          {/* Add Admin — Super Admin only */}
+          {isSuperAdmin && (
           <div className="settings-panel" id="section-admins">
             <div className="settings-panel__header">
               <Icon name="userplus" />
@@ -367,6 +455,7 @@ export default function Settings() {
               {adminLoading ? 'Creating...' : 'Create Admin Account'}
             </button>
           </div>
+          )}
 
           {/* Notifications */}
           <div className="settings-panel" id="section-notifications">
