@@ -18,6 +18,10 @@ export default function Messages() {
   const [selectedEmail, setSelectedEmail] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [replyText, setReplyText] = useState('')
+  const [replying, setReplying] = useState(false)
+  const [replyError, setReplyError] = useState('')
+  const [replySuccess, setReplySuccess] = useState('')
 
   const userThreads = useMemo(() => {
     const seen = new Set()
@@ -39,6 +43,11 @@ export default function Messages() {
       .slice()
       .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
   }, [messages, selectedEmail])
+
+  const selectedThreadMessage = useMemo(() => {
+    if (!selectedUserMessages.length) return null
+    return selectedUserMessages[selectedUserMessages.length - 1]
+  }, [selectedUserMessages])
 
   useEffect(() => {
     const fetchMessages = async () => {
@@ -74,6 +83,41 @@ export default function Messages() {
       setSelectedEmail(userThreads[0].email?.trim().toLowerCase() || '')
     }
   }, [userThreads, selectedEmail])
+
+  const handleReplySubmit = async (event) => {
+    event.preventDefault()
+
+    if (!selectedThreadMessage || !replyText.trim()) return
+
+    setReplying(true)
+    setReplyError('')
+    setReplySuccess('')
+
+    try {
+      const token = localStorage.getItem('token')
+      const res = await fetch(`${API}/messages/${selectedThreadMessage._id}/reply`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ reply: replyText.trim() }),
+      })
+
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data.message || 'Unable to send reply')
+      }
+
+      setMessages((prev) => [...prev, data.data])
+      setReplyText('')
+      setReplySuccess('Reply sent successfully')
+    } catch (err) {
+      setReplyError(err.message || 'Unable to send reply')
+    } finally {
+      setReplying(false)
+    }
+  }
 
   return (
     <div className="messages-page">
@@ -118,12 +162,36 @@ export default function Messages() {
               <div className="messages-detail-body">
                 <div className="messages-detail-field messages-detail-field--full">
                   {selectedUserMessages.map((message) => (
-                    <div key={message._id}>
-                      <strong>{formatDate(message.createdAt)}</strong>
+                    <div key={message._id} className={`messages-thread-item ${message.sender === 'admin' ? 'messages-thread-item--reply' : ''}`}>
+                      <div className="messages-thread-meta">
+                        <strong>{formatDate(message.createdAt)}</strong>
+                        <span>{message.sender === 'admin' ? 'Admin Reply' : message.name}</span>
+                      </div>
                       <p>{message.message}</p>
                     </div>
                   ))}
                 </div>
+
+                {selectedThreadMessage && (
+                  <form className="messages-reply-form" onSubmit={handleReplySubmit}>
+                    <label className="messages-reply-label" htmlFor="replyText">Reply to this message</label>
+                    <p className="messages-reply-context">Replying to: {selectedThreadMessage.message}</p>
+                    <textarea
+                      id="replyText"
+                      rows="4"
+                      value={replyText}
+                      onChange={(event) => setReplyText(event.target.value)}
+                      placeholder="Write your reply to this customer..."
+                    />
+                    <div className="messages-reply-actions">
+                      <button type="submit" disabled={replying || !replyText.trim()}>
+                        {replying ? 'Sending...' : 'Send Reply'}
+                      </button>
+                    </div>
+                    {replyError ? <p className="messages-reply-error">{replyError}</p> : null}
+                    {replySuccess ? <p className="messages-reply-success">{replySuccess}</p> : null}
+                  </form>
+                )}
               </div>
             ) : (
               <div className="messages-empty">Select a message thread to see its details.</div>
