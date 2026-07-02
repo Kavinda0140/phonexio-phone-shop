@@ -6,6 +6,7 @@ const path = require('path')
 const authRoutes = require('./routes/auth')
 const cartRoutes = require('./routes/cart')
 const adminRoutes = require('./routes/admin')
+const messageRoutes = require('./routes/messages')
 const phoneRoutes = require('./routes/phones')
 
 dotenv.config()
@@ -26,6 +27,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
 app.use('/api/auth', authRoutes)
 app.use('/api/cart', cartRoutes)
 app.use('/api/admin', adminRoutes)
+app.use('/api/messages', messageRoutes)
 app.use('/api/phones', phoneRoutes)
 
 // Test route

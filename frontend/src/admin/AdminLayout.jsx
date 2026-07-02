@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { to: '/admin', label: 'Dashboard', icon: 'grid', end: true },
   { to: '/admin/add-phone', label: 'Add Phone', icon: 'plus-circle' },
   { to: '/admin/phones', label: 'Manage Phones', icon: 'smartphone' },
+  { to: '/admin/messages', label: 'Messages', icon: 'mail' },
   { to: '/admin/orders', label: 'Orders', icon: 'package' },
   { to: '/admin/users', label: 'Users', icon: 'users' },
   { to: '/admin/settings', label: 'Settings', icon: 'settings' },

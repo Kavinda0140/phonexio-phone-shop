@@ -92,11 +92,15 @@ export default function Login() {
           }
 
           const pendingItem = localStorage.getItem('pendingCartItem')
+          const pendingContact = localStorage.getItem('pendingContactMessage')
 
           setTimeout(async () => {
             if (isAdmin) {
               // 👑 Admin → go straight to the admin dashboard
               navigate('/admin')
+            } else if (pendingContact) {
+              localStorage.removeItem('pendingContactMessage')
+              navigate('/contact')
             } else if (pendingItem) {
               await addToCart(JSON.parse(pendingItem))
               localStorage.removeItem('pendingCartItem')

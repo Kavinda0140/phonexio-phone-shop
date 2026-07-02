@@ -1,20 +1,89 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './Contact.css'
 
+const API = 'http://localhost:5000/api/messages'
+
+const safeParseUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem('user') || 'null')
+  } catch (err) {
+    return null
+  }
+}
+
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', message: '' })
+  const storedUser = safeParseUser()
+  const [form, setForm] = useState({
+    name: storedUser?.name || '',
+    email: storedUser?.email || '',
+    message: '',
+  })
   const [sent, setSent] = useState(false)
+  const [error, setError] = useState('')
+  const [savedMessages, setSavedMessages] = useState([])
 
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value })
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    setError('')
     if (!form.name || !form.email || !form.message) return
-    setSent(true)
-    setForm({ name: '', email: '', message: '' })
-    setTimeout(() => setSent(false), 4000)
+
+    try {
+      const token = localStorage.getItem('token')
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(form),
+      })
+
+      if (!res.ok) {
+        const data = await res.json()
+        throw new Error(data.message || 'Failed to send message')
+      }
+
+      const response = await res.json()
+      const savedMessage = response.data || response
+      setSavedMessages((prev) => [savedMessage, ...prev])
+      setSent(true)
+      setForm({
+        name: storedUser?.name || '',
+        email: storedUser?.email || '',
+        message: '',
+      })
+      setTimeout(() => setSent(false), 4000)
+    } catch (err) {
+      setError(err.message || 'Unable to send message')
+    }
   }
+
+  useEffect(() => {
+    const fetchSavedMessages = async () => {
+      const token = localStorage.getItem('token')
+      if (!token) return
+
+      try {
+        const res = await fetch(`${API}/me`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+
+        if (!res.ok) return
+
+        const data = await res.json()
+        setSavedMessages(data)
+      } catch (err) {
+        // ignore silently; saved messages are optional
+      }
+    }
+
+    fetchSavedMessages()
+  }, [])
 
   return (
     <div className="contact-page">
@@ -39,6 +108,11 @@ export default function Contact() {
             {sent && (
               <div className="contact-success">
                 ✅ Message sent! We'll get back to you soon.
+              </div>
+            )}
+            {error && (
+              <div className="contact-error">
+                ⚠️ {error}
               </div>
             )}
 
@@ -85,6 +159,21 @@ export default function Contact() {
                 </svg>
               </button>
             </form>
+
+            {savedMessages.length > 0 && (
+              <div className="contact-message-card">
+                <h3 className="contact-message-heading">Your previous messages</h3>
+                <div className="contact-message-body">
+                  {savedMessages.map((message) => (
+                    <div key={message._id}>
+                      <p className="contact-message-field">Sent on</p>
+                      <p className="contact-message-meta">{new Date(message.createdAt).toLocaleString()}</p>
+                      <p className="contact-message-text">{message.message}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Right: Info + Map */}
