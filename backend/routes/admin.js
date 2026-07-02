@@ -2,6 +2,7 @@ const express = require('express')
 const router = express.Router()
 const User = require('../models/User')
 const Cart = require('../models/Cart')
+const Message = require('../models/Message')
 const protect = require('../middleware/auth')
 const bcrypt = require('bcryptjs')
 
@@ -66,6 +67,17 @@ router.get('/users', protect, adminOnly, async (req, res) => {
     res.json(users)
   } catch (err) {
     console.error('❌ Admin users error:', err.message)
+    res.status(500).json({ message: 'Server error', error: err.message })
+  }
+})
+
+// ── GET /api/admin/messages — Admin-only view of contact messages ──────────────
+router.get('/messages', protect, adminOnly, async (req, res) => {
+  try {
+    const messages = await Message.find().sort('-createdAt')
+    res.json(messages)
+  } catch (err) {
+    console.error('❌ Admin messages error:', err.message)
     res.status(500).json({ message: 'Server error', error: err.message })
   }
 })
