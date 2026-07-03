@@ -8,6 +8,8 @@ const cartRoutes = require('./routes/cart')
 const adminRoutes = require('./routes/admin')
 const messageRoutes = require('./routes/messages')
 const phoneRoutes = require('./routes/phones')
+const userRoutes = require('./routes/users')
+const orderRoutes = require('./routes/orders')
 
 dotenv.config()
 
@@ -18,9 +20,9 @@ app.use(cors({
   origin: 'http://localhost:5173',
   credentials: true,
 }))
-app.use(express.json({ limit: '10mb' })) // allow base64 images
+app.use(express.json({ limit: '10mb' }))
 
-// Serve uploaded files (profile pictures, etc.) statically
+// Serve uploaded files statically
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
 
 // Routes
@@ -29,6 +31,8 @@ app.use('/api/cart', cartRoutes)
 app.use('/api/admin', adminRoutes)
 app.use('/api/messages', messageRoutes)
 app.use('/api/phones', phoneRoutes)
+app.use('/api/users', userRoutes)
+app.use('/api/orders', orderRoutes)
 
 // Test route
 app.get('/', (req, res) => {
