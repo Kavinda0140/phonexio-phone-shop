@@ -11,6 +11,7 @@ import ProductDetail from './pages/ProductDetail'
 import Contact from './pages/Contact'
 import Login from './pages/Login'
 import Cart from './pages/Cart'
+import Checkout from './pages/Checkout'
 import ScrollToTop from './components/ScrollToTop'
 
 // ── Admin ────────────────────────────────────────────────────────────────────
@@ -42,6 +43,7 @@ function App() {
             <Route path="products/:id" element={<ProductDetail />} />
             <Route path="contact" element={<Contact />} />
             <Route path="cart" element={<Cart />} />
+            <Route path="checkout" element={<Checkout />} />
           </Route>
 
           {/* ── Admin dashboard (protected, role: admin only) ── */}

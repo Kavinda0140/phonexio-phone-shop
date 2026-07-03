@@ -78,6 +78,25 @@ export default function ProductDetail() {
     navigate('/cart')
   }
 
+  const handleBuyNow = () => {
+  const token = localStorage.getItem('token')
+  const cartProduct = {
+    id: product.id.toString(),
+    brand: product.brand,
+    name: product.name,
+    price: product.price,
+    image: product.image || null,
+  }
+  if (!token) {
+    localStorage.setItem('pendingCartItem', JSON.stringify(cartProduct))
+    localStorage.setItem('pendingRedirect', '/checkout')
+    navigate('/login')
+    return
+  }
+  addToCart(cartProduct)
+  navigate('/checkout')
+}
+
   if (loading) {
     return (
       <div className="pd-page">
@@ -223,7 +242,7 @@ export default function ProductDetail() {
                 </svg>
                 Add to Cart
               </button>
-              <button className="pd-btn-buy" onClick={handleAddToCart}>Buy Now</button>
+              <button className="pd-btn-buy" onClick={handleBuyNow}>Buy Now</button>
             </div>
 
             {/* Specs */}
