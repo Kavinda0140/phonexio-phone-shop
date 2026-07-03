@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import './Checkout.css'
+import { generateReceiptPDF } from '../utils/generateReceipt'
 
 const API = 'http://localhost:5000/api/orders'
 
@@ -188,26 +189,84 @@ function formatExpiry(value) {
 }
 
 function formatCVV(value) {
-  return value.replace(/\D/g, '').slice(0, 4)
+  return value.replace(/\D/g, '').slice(0, 3) // 👈 3 digits witharai
+}
+
+// ── Field-level validators (used for both live + on-submit validation) ───────
+function validateName(name) {
+  return name.trim() ? '' : 'Cardholder name is required'
+}
+
+function validateCardNumber(number) {
+  return number.replace(/\s/g, '').length >= 15 ? '' : 'Enter a valid card number'
+}
+
+function validateExpiry(expiry) {
+  if (!/^\d{2}\/\d{2}$/.test(expiry)) return 'Use MM/YY format'
+
+  const [mm, yy] = expiry.split('/').map(Number)
+
+  if (mm < 1 || mm > 12) return 'Month must be between 01 and 12'
+
+  const now = new Date()
+  const currentYear = now.getFullYear() % 100
+  const currentMonth = now.getMonth() + 1
+
+  if (yy < currentYear || (yy === currentYear && mm < currentMonth)) {
+    return 'Card has expired — enter a future date'
+  }
+
+  return ''
+}
+
+function validateCVV(cvv) {
+  return cvv.length === 3 ? '' : 'CVV must be 3 digits'
 }
 
 // ── Credit Card form (shown when "Credit Card" is selected) ──────────────────
 function CreditCardForm({ total, onPlace, placing }) {
   const [card, setCard] = useState({ name: '', number: '', expiry: '', cvv: '', save: false })
   const [errors, setErrors] = useState({})
+  const [touched, setTouched] = useState({})
 
-  const validate = () => {
-    const e = {}
-    if (!card.name.trim()) e.name = 'Cardholder name is required'
-    if (card.number.replace(/\s/g, '').length < 15) e.number = 'Enter a valid card number'
-    if (!/^\d{2}\/\d{2}$/.test(card.expiry)) e.expiry = 'Use MM/YY format'
-    if (card.cvv.length < 3) e.cvv = 'Enter a valid CVV'
+  // Re-validates a single field and updates its error live (used on every change)
+  const revalidateField = (field, value) => {
+    let message = ''
+    if (field === 'name') message = validateName(value)
+    if (field === 'number') message = validateCardNumber(value)
+    if (field === 'expiry') message = validateExpiry(value)
+    if (field === 'cvv') message = validateCVV(value)
+    setErrors(prev => ({ ...prev, [field]: message }))
+  }
+
+  const handleChange = (field, rawValue, formatter) => {
+    const value = formatter ? formatter(rawValue) : rawValue
+    setCard(prev => ({ ...prev, [field]: value }))
+    // Only show live feedback for fields the user has already interacted with (touched/blurred once)
+    if (touched[field]) {
+      revalidateField(field, value)
+    }
+  }
+
+  const handleBlur = (field) => {
+    setTouched(prev => ({ ...prev, [field]: true }))
+    revalidateField(field, card[field])
+  }
+
+  const validateAll = () => {
+    const e = {
+      name: validateName(card.name),
+      number: validateCardNumber(card.number),
+      expiry: validateExpiry(card.expiry),
+      cvv: validateCVV(card.cvv),
+    }
     setErrors(e)
-    return Object.keys(e).length === 0
+    setTouched({ name: true, number: true, expiry: true, cvv: true })
+    return Object.values(e).every(msg => !msg)
   }
 
   const handlePay = () => {
-    if (validate()) onPlace()
+    if (validateAll()) onPlace()
   }
 
   return (
@@ -218,7 +277,8 @@ function CreditCardForm({ total, onPlace, placing }) {
           type="text"
           placeholder="Enter full name"
           value={card.name}
-          onChange={(e) => setCard({ ...card, name: e.target.value })}
+          onChange={(e) => handleChange('name', e.target.value)}
+          onBlur={() => handleBlur('name')}
           className={errors.name ? 'co-input--error' : ''}
         />
         {errors.name && <span className="co-error">{errors.name}</span>}
@@ -231,7 +291,8 @@ function CreditCardForm({ total, onPlace, placing }) {
             type="text"
             placeholder="0000 0000 0000 0000"
             value={card.number}
-            onChange={(e) => setCard({ ...card, number: formatCardNumber(e.target.value) })}
+            onChange={(e) => handleChange('number', e.target.value, formatCardNumber)}
+            onBlur={() => handleBlur('number')}
             className={errors.number ? 'co-input--error' : ''}
           />
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -248,7 +309,8 @@ function CreditCardForm({ total, onPlace, placing }) {
             type="text"
             placeholder="MM/YY"
             value={card.expiry}
-            onChange={(e) => setCard({ ...card, expiry: formatExpiry(e.target.value) })}
+            onChange={(e) => handleChange('expiry', e.target.value, formatExpiry)}
+            onBlur={() => handleBlur('expiry')}
             className={errors.expiry ? 'co-input--error' : ''}
           />
           {errors.expiry && <span className="co-error">{errors.expiry}</span>}
@@ -259,7 +321,8 @@ function CreditCardForm({ total, onPlace, placing }) {
             type="text"
             placeholder="•••"
             value={card.cvv}
-            onChange={(e) => setCard({ ...card, cvv: formatCVV(e.target.value) })}
+            onChange={(e) => handleChange('cvv', e.target.value, formatCVV)}
+            onBlur={() => handleBlur('cvv')}
             className={errors.cvv ? 'co-input--error' : ''}
           />
           {errors.cvv && <span className="co-error">{errors.cvv}</span>}
@@ -403,44 +466,57 @@ export default function Checkout() {
   const total = parseFloat((subtotal + shippingCost + tax).toFixed(2))
 
   const handlePlaceOrder = async () => {
-    setPlacing(true)
-    try {
-      const token = localStorage.getItem('token')
-      const res = await fetch(API, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          items: cartItems.map(i => ({
-            productId: i.id,
-            name: i.name,
-            brand: i.brand,
-            price: i.price,
-            image: i.image,
-            quantity: i.quantity,
-          })),
-          shipping,
-          paymentMethod,
-          subtotal,
-          shipping_cost: shippingCost,
-          tax,
-          total,
-        }),
+  setPlacing(true)
+  try {
+    const token = localStorage.getItem('token')
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        items: cartItems.map(i => ({
+          productId: i.id,
+          name: i.name,
+          brand: i.brand,
+          price: i.price,
+          image: i.image,
+          quantity: i.quantity,
+        })),
+        shipping,
+        paymentMethod,
+        subtotal,
+        shipping_cost: shippingCost,
+        tax,
+        total,
+      }),
+    })
+    const data = await res.json()
+    if (res.ok) {
+      setOrderId(data.order._id)
+      setOrderSuccess(true)
+
+      // 👇 Generate and auto-download the receipt PDF right after a successful order
+      generateReceiptPDF({
+        orderId: data.order._id,
+        items: cartItems,
+        shipping,
+        paymentMethod,
+        subtotal,
+        shippingCost,
+        tax,
+        total,
       })
-      const data = await res.json()
-      if (res.ok) {
-        setOrderId(data.order._id)
-        setOrderSuccess(true)
-        clearCart()
-      }
-    } catch (err) {
-      console.error('Order failed:', err)
-    } finally {
-      setPlacing(false)
+
+      clearCart()
     }
+  } catch (err) {
+    console.error('Order failed:', err)
+  } finally {
+    setPlacing(false)
   }
+}
 
   // ── Order success ─────────────────────────────────────────────────────────
   if (orderSuccess) {
