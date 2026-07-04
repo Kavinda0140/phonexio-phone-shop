@@ -322,3 +322,61 @@
   justify-content: center;
   font-family: 'Inter', sans-serif;
 }
+
+.navbar-avatar-btn__img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.navbar-dropdown__avatar {
+  position: relative;
+  overflow: hidden;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.navbar-dropdown__avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.navbar-dropdown__avatar-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.navbar-dropdown__avatar:hover .navbar-dropdown__avatar-overlay {
+  opacity: 1;
+}
+
+.navbar-dropdown__spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: navbar-spin 0.6s linear infinite;
+}
+
+@keyframes navbar-spin {
+  to { transform: rotate(360deg); }
+}
+
+.navbar-dropdown__error {
+  color: #ff6b6b;
+  font-size: 12px;
+  margin: 6px 0 0;
+  padding: 0 14px;
+}
