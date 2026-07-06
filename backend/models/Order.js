@@ -34,10 +34,10 @@ const orderSchema = new mongoose.Schema(
     tax: { type: Number, default: 0 },
     total: { type: Number, required: true },
     status: {
-      type: String,
-      enum: ['pending', 'processing', 'shipped', 'delivered', 'cancelled'],
-      default: 'pending',
-    },
+  type: String,
+  enum: ['pending', 'packed', 'delivered', 'completed', 'cancelled'],
+  default: 'pending',
+},
   },
   { timestamps: true }
 )
