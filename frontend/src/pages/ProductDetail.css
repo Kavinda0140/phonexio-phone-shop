@@ -499,3 +499,51 @@
     flex-wrap: wrap;
   }
 }
+
+.pd-option-extra {
+  color: var(--accent-cyan, #22d3ee);
+  font-weight: 600;
+  font-size: 13px;
+}
+ 
+.pd-storage-extra {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
+.pd-option-extra {
+  color: var(--accent-cyan, #22d3ee);
+  font-weight: 600;
+  font-size: 13px;
+}
+ 
+.pd-storage-extra {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+ 
+/* 👇 NEW: stock status line under the storage/color selectors */
+.pd-stock-indicator {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4ade80; /* green = in stock */
+  margin: 10px 0 0;
+}
+ 
+.pd-stock-indicator--out {
+  color: #f87171; /* red = out of stock */
+}
+ 
+/* 👇 NEW: disabled state for Add to Cart / Buy Now when out of stock */
+.pd-btn-cart:disabled,
+.pd-btn-buy:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}

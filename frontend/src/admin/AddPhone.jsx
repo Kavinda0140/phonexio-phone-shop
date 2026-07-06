@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './AddPhone.css'
 
@@ -10,6 +10,8 @@ const DEFAULT_COLORS = [
   { name: 'Electric', hex: '#2563eb' },
 ]
 
+const PRESET_STORAGE = ['128GB', '256GB', '512GB', '1TB']
+
 export default function AddPhone() {
   const navigate = useNavigate()
 
@@ -19,21 +21,23 @@ export default function AddPhone() {
   const [basePrice, setBasePrice] = useState('')
   const [status, setStatus] = useState('live')
 
-  const [storageOptions, setStorageOptions] = useState(['128GB'])
+  const [storageOptions, setStorageOptions] = useState([{ label: '128GB', priceModifier: 0 }])
   const [customStorage, setCustomStorage] = useState('')
   const [showStorageInput, setShowStorageInput] = useState(false)
 
-  const [colors, setColors] = useState([DEFAULT_COLORS[0]])
+  const [colors, setColors] = useState([{ ...DEFAULT_COLORS[0], priceModifier: 0 }])
   const [customColorName, setCustomColorName] = useState('')
   const [customColorHex, setCustomColorHex] = useState('#000000')
   const [showColorInput, setShowColorInput] = useState(false)
+
+  // 👇 NEW: variants = one stock count per (storage × color) combination
+  const [variants, setVariants] = useState([])
 
   const [specs, setSpecs] = useState({
     processor: '', displayType: '', batteryCapacity: '', osVersion: '',
   })
 
   const [images, setImages] = useState([])
-  const [stockCount, setStockCount] = useState(0)
   const [isNewArrival, setIsNewArrival] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -50,27 +54,69 @@ export default function AddPhone() {
   const isSelectedColor = (color) =>
     colors.some((c) => isSameColor(c, color))
 
-  // ── Storage option toggle ──────────────────────────────────────────────────
-  const toggleStorage = (opt) => {
-    setStorageOptions((prev) =>
-      prev.includes(opt) ? prev.filter((s) => s !== opt) : [...prev, opt]
+  // 👇 NEW: whenever storage options or colors change, rebuild the variant
+  // matrix — keeping existing stock numbers where the combination still exists
+  useEffect(() => {
+    setVariants((prev) => {
+      const next = []
+      storageOptions.forEach((s) => {
+        colors.forEach((c) => {
+          const existing = prev.find(
+            (v) => v.storageLabel === s.label && v.colorName === c.name
+          )
+          next.push({
+            storageLabel: s.label,
+            colorName: c.name,
+            stockCount: existing ? existing.stockCount : 0,
+          })
+        })
+      })
+      return next
+    })
+  }, [storageOptions, colors])
+
+  const updateVariantStock = (storageLabel, colorName, value) => {
+    const num = Math.max(0, Number(value) || 0)
+    setVariants((prev) =>
+      prev.map((v) =>
+        v.storageLabel === storageLabel && v.colorName === colorName
+          ? { ...v, stockCount: num }
+          : v
+      )
     )
+  }
+
+  // 👇 NEW: total stock shown as a read-only summary (sum of all variants)
+  const totalStock = variants.reduce((sum, v) => sum + (v.stockCount || 0), 0)
+
+  // ── Storage option toggle ──────────────────────────────────────────────────
+  const toggleStorage = (label) => {
+    setStorageOptions((prev) => {
+      const exists = prev.find((o) => o.label === label)
+      return exists ? prev.filter((o) => o.label !== label) : [...prev, { label, priceModifier: 0 }]
+    })
   }
 
   const addCustomStorage = () => {
     const val = customStorage.trim()
-    if (val && !storageOptions.includes(val)) {
-      setStorageOptions((prev) => [...prev, val])
+    if (val && !storageOptions.some((o) => o.label === val)) {
+      setStorageOptions((prev) => [...prev, { label: val, priceModifier: 0 }])
     }
     setCustomStorage('')
     setShowStorageInput(false)
+  }
+
+  const updateStoragePrice = (label, value) => {
+    setStorageOptions((prev) =>
+      prev.map((o) => (o.label === label ? { ...o, priceModifier: Number(value) || 0 } : o))
+    )
   }
 
   // ── Color toggle ────────────────────────────────────────────────────────────
   const toggleColor = (color) => {
     const exists = colors.find((c) => isSameColor(c, color))
     setColors((prev) =>
-      exists ? prev.filter((c) => !isSameColor(c, color)) : [...prev, color]
+      exists ? prev.filter((c) => !isSameColor(c, color)) : [...prev, { ...color, priceModifier: 0 }]
     )
   }
 
@@ -85,11 +131,17 @@ export default function AddPhone() {
     if (name && !colors.find((c) => isSameColor(c, { name }))) {
       const hexSource = customColorHex && customColorHex !== '#000000' ? customColorHex : name
       const hex = resolveColorString(hexSource)
-      setColors((prev) => [...prev, { name, hex }])
+      setColors((prev) => [...prev, { name, hex, priceModifier: 0 }])
     }
     setCustomColorName('')
     setCustomColorHex('#000000')
     setShowColorInput(false)
+  }
+
+  const updateColorPrice = (name, value) => {
+    setColors((prev) =>
+      prev.map((c) => (c.name === name ? { ...c, priceModifier: Number(value) || 0 } : c))
+    )
   }
 
   // ── Image upload (convert to base64 for simplicity) ─────────────────────────
@@ -115,7 +167,7 @@ export default function AddPhone() {
 
     if (!name.trim()) return setError('Phone name is required.')
     if (!basePrice || Number(basePrice) <= 0) return setError('Enter a valid base price.')
-    if (stockCount === '' || Number(stockCount) < 0) return setError('Enter a valid stock count.')
+    if (variants.length === 0) return setError('Select at least one storage option and color.')
 
     setSaving(true)
     try {
@@ -132,10 +184,11 @@ export default function AddPhone() {
           description,
           basePrice: Number(basePrice),
           status,
-          stockCount: Number(stockCount),
+          stockCount: totalStock, // 👈 auto-calculated total, still saved for card display
           isNewArrival: Boolean(isNewArrival),
           storageOptions,
           colors,
+          variants, // 👈 NEW: per-combination stock
           specs,
           images,
         }),
@@ -221,6 +274,7 @@ export default function AddPhone() {
             <div className="ap-field">
               <label>Brand</label>
               <select value={brand} onChange={(e) => setBrand(e.target.value)}>
+                <option>Phonexio Original</option>
                 <option>Apple</option>
                 <option>Samsung</option>
                 <option>Oppo</option>
@@ -261,16 +315,17 @@ export default function AddPhone() {
                 />
               </div>
             </div>
+
+            {/* 👇 CHANGED: Stock Count is now a read-only auto-calculated total,
+                sourced from the sum of every storage+color variant below */}
             <div className="ap-field">
-              <label>Stock Count</label>
-              <input
-                type="number"
-                min="0"
-                placeholder="0"
-                value={stockCount}
-                onChange={(e) => setStockCount(e.target.value)}
-              />
+              <label>Total Stock (auto-calculated)</label>
+              <div className="ap-price-input ap-price-input--readonly">
+                <span>#</span>
+                <input type="number" value={totalStock} readOnly />
+              </div>
             </div>
+
             {basePrice > 0 && (
               <div className="ap-msrp-hint">
                 <Icon name="trending" />
@@ -316,24 +371,24 @@ export default function AddPhone() {
 
           <label className="ap-section-label">Storage Options</label>
           <div className="ap-chip-row">
-            {['128GB', '256GB', '512GB', '1TB'].map((opt) => (
+            {PRESET_STORAGE.map((opt) => (
               <button
                 key={opt}
                 type="button"
-                className={`ap-chip ${storageOptions.includes(opt) ? 'ap-chip--active' : ''}`}
+                className={`ap-chip ${storageOptions.some((o) => o.label === opt) ? 'ap-chip--active' : ''}`}
                 onClick={() => toggleStorage(opt)}
               >
                 {opt}
               </button>
             ))}
-            {storageOptions.filter(o => !['128GB','256GB','512GB','1TB'].includes(o)).map((opt) => (
+            {storageOptions.filter((o) => !PRESET_STORAGE.includes(o.label)).map((o) => (
               <button
-                key={opt}
+                key={o.label}
                 type="button"
                 className="ap-chip ap-chip--active"
-                onClick={() => toggleStorage(opt)}
+                onClick={() => toggleStorage(o.label)}
               >
-                {opt}
+                {o.label}
               </button>
             ))}
 
@@ -355,6 +410,25 @@ export default function AddPhone() {
               </button>
             )}
           </div>
+
+          {storageOptions.length > 0 && (
+            <div className="ap-price-mod-list">
+              {storageOptions.map((o) => (
+                <div key={o.label} className="ap-price-mod-row">
+                  <span className="ap-price-mod-label">{o.label}</span>
+                  <div className="ap-price-mod-input">
+                    <span>+$</span>
+                    <input
+                      type="number"
+                      value={o.priceModifier}
+                      onChange={(e) => updateStoragePrice(o.label, e.target.value)}
+                      placeholder="0"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
           <label className="ap-section-label" style={{ marginTop: 28 }}>Available Colors</label>
           <div className="ap-color-row">
@@ -410,6 +484,74 @@ export default function AddPhone() {
               </button>
             )}
           </div>
+
+          {colors.length > 0 && (
+            <div className="ap-price-mod-list">
+              {colors.map((c) => (
+                <div key={c.name} className="ap-price-mod-row">
+                  <span className="ap-price-mod-label">
+                    <span className="ap-price-mod-swatch" style={{ background: c.hex }} />
+                    {c.name}
+                  </span>
+                  <div className="ap-price-mod-input">
+                    <span>+$</span>
+                    <input
+                      type="number"
+                      value={c.priceModifier}
+                      onChange={(e) => updateColorPrice(c.name, e.target.value)}
+                      placeholder="0"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* 👇 NEW: Stock-by-variant matrix — one stock input per storage×color combo */}
+          {storageOptions.length > 0 && colors.length > 0 && (
+            <>
+              <label className="ap-section-label" style={{ marginTop: 28 }}>
+                Stock by Storage &amp; Color
+              </label>
+              <div className="ap-variant-matrix-wrap">
+                <table className="ap-variant-matrix">
+                  <thead>
+                    <tr>
+                      <th>Storage \ Color</th>
+                      {colors.map((c) => (
+                        <th key={c.name}>
+                          <span className="ap-variant-matrix__swatch" style={{ background: c.hex }} />
+                          {c.name}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {storageOptions.map((s) => (
+                      <tr key={s.label}>
+                        <td className="ap-variant-matrix__row-label">{s.label}</td>
+                        {colors.map((c) => {
+                          const variant = variants.find(
+                            (v) => v.storageLabel === s.label && v.colorName === c.name
+                          )
+                          return (
+                            <td key={c.name}>
+                              <input
+                                type="number"
+                                min="0"
+                                value={variant?.stockCount ?? 0}
+                                onChange={(e) => updateVariantStock(s.label, c.name, e.target.value)}
+                              />
+                            </td>
+                          )
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="ap-col-narrow">

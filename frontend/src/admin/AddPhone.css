@@ -552,3 +552,236 @@
     flex: 1;
   }
 }
+
+.ap-price-mod-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+}
+ 
+.ap-price-mod-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 160px;
+  flex: 1 1 160px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+ 
+.ap-price-mod-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary, #a0a8c0);
+  white-space: nowrap;
+}
+ 
+.ap-price-mod-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+ 
+.ap-price-mod-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+ 
+.ap-price-mod-input span {
+  font-size: 12px;
+  color: var(--accent-cyan, #22d3ee);
+  font-weight: 600;
+}
+ 
+.ap-price-mod-input input {
+  width: 60px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary, #fff);
+  font-size: 13px;
+  font-weight: 600;
+  -moz-appearance: textfield;
+}
+ 
+.ap-price-mod-input input::-webkit-outer-spin-button,
+.ap-price-mod-input input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+ 
+.ap-price-mod-input input:focus {
+  color: var(--accent-cyan, #22d3ee);
+}
+
+/* Price modifier inputs (storage / color) */
+.ap-price-mod-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+}
+ 
+.ap-price-mod-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 160px;
+  flex: 1 1 160px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+ 
+.ap-price-mod-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary, #a0a8c0);
+  white-space: nowrap;
+}
+ 
+.ap-price-mod-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+ 
+.ap-price-mod-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+ 
+.ap-price-mod-input span {
+  font-size: 12px;
+  color: var(--accent-cyan, #22d3ee);
+  font-weight: 600;
+}
+ 
+.ap-price-mod-input input {
+  width: 60px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary, #fff);
+  font-size: 13px;
+  font-weight: 600;
+}
+ 
+/* Read-only total stock field */
+.ap-price-input--readonly input {
+  color: var(--text-secondary, #a0a8c0);
+  cursor: not-allowed;
+}
+ 
+.ap-price-input--readonly {
+  opacity: 0.85;
+}
+ 
+/* 👇 NEW: Stock-by-variant matrix table */
+.ap-variant-matrix-wrap {
+  margin-top: 14px;
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+ 
+.ap-variant-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+ 
+.ap-variant-matrix th,
+.ap-variant-matrix td {
+  padding: 10px 14px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+ 
+.ap-variant-matrix th:last-child,
+.ap-variant-matrix td:last-child {
+  border-right: none;
+}
+ 
+.ap-variant-matrix tr:last-child td {
+  border-bottom: none;
+}
+ 
+.ap-variant-matrix thead {
+  background: rgba(255, 255, 255, 0.03);
+}
+ 
+.ap-variant-matrix th {
+  color: var(--text-secondary, #a0a8c0);
+  font-weight: 600;
+  white-space: nowrap;
+}
+ 
+.ap-variant-matrix th:first-child,
+.ap-variant-matrix td.ap-variant-matrix__row-label {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-primary, #fff);
+  background: rgba(255, 255, 255, 0.02);
+}
+ 
+.ap-variant-matrix__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  vertical-align: middle;
+}
+ 
+.ap-variant-matrix td input {
+  width: 60px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: var(--text-primary, #fff);
+  font-size: 13px;
+  text-align: center;
+  outline: none;
+}
+ 
+.ap-variant-matrix td input:focus {
+  border-color: var(--accent-cyan, #22d3ee);
+}
