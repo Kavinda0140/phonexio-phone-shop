@@ -60,13 +60,36 @@ export default function ProductDetail() {
     fetchPhone()
   }, [id])
 
+  const getFinalPrice = () => {
+    if (!product) return 0
+    const d = product.detail
+    const storageMod = d.storageOptions?.[selectedStorage]?.priceModifier || 0
+    const colorMod = d.colors?.[selectedColor]?.priceModifier || 0
+    return (d.price || 0) + storageMod + colorMod
+  }
+
+  // 👇 NEW: finds the stock count for the currently selected storage+color combo.
+  // Returns null if the phone has no variant data at all (older listings).
+  const getVariantStock = () => {
+    if (!product) return null
+    const d = product.detail
+    if (!d.variants || d.variants.length === 0) return null
+
+    const storageLabel = d.storageOptions?.[selectedStorage]?.label
+    const colorName = d.colors?.[selectedColor]?.name
+    const variant = d.variants.find(
+      (v) => v.storageLabel === storageLabel && v.colorName === colorName
+    )
+    return variant ? variant.stockCount : 0
+  }
+
   const handleAddToCart = () => {
     const token = localStorage.getItem('token')
     const cartProduct = {
       id: product.id.toString(),
       brand: product.brand,
       name: product.name,
-      price: product.price,
+      price: getFinalPrice(),
       image: product.image || null,
     }
     if (!token) {
@@ -79,23 +102,23 @@ export default function ProductDetail() {
   }
 
   const handleBuyNow = () => {
-  const token = localStorage.getItem('token')
-  const cartProduct = {
-    id: product.id.toString(),
-    brand: product.brand,
-    name: product.name,
-    price: product.price,
-    image: product.image || null,
+    const token = localStorage.getItem('token')
+    const cartProduct = {
+      id: product.id.toString(),
+      brand: product.brand,
+      name: product.name,
+      price: getFinalPrice(),
+      image: product.image || null,
+    }
+    if (!token) {
+      localStorage.setItem('pendingCartItem', JSON.stringify(cartProduct))
+      localStorage.setItem('pendingRedirect', '/checkout')
+      navigate('/login')
+      return
+    }
+    addToCart(cartProduct)
+    navigate('/checkout')
   }
-  if (!token) {
-    localStorage.setItem('pendingCartItem', JSON.stringify(cartProduct))
-    localStorage.setItem('pendingRedirect', '/checkout')
-    navigate('/login')
-    return
-  }
-  addToCart(cartProduct)
-  navigate('/checkout')
-}
 
   if (loading) {
     return (
@@ -120,6 +143,9 @@ export default function ProductDetail() {
   const d = product.detail
   const imageList = product.images && product.images.length > 0 ? product.images : null
   const activeImage = imageList ? imageList[activeThumb] : null
+  const finalPrice = getFinalPrice()
+  const variantStock = getVariantStock() // 👈 NEW: null = no variant data, 0 = out of stock, >0 = in stock
+  const isOutOfStock = variantStock === 0
 
   return (
     <div className="pd-page">
@@ -186,7 +212,7 @@ export default function ProductDetail() {
             <p className="pd-desc">{d.description || 'No description available.'}</p>
 
             <div className="pd-price-row">
-              <span className="pd-price">${d.price.toLocaleString()}.00</span>
+              <span className="pd-price">${finalPrice.toLocaleString()}.00</span>
               {d.originalPrice && (
                 <span className="pd-original">${d.originalPrice.toLocaleString()}.00</span>
               )}
@@ -199,6 +225,9 @@ export default function ProductDetail() {
               <div className="pd-option-group">
                 <p className="pd-option-label">
                   Finish: <span>{d.colors[selectedColor]?.name}</span>
+                  {d.colors[selectedColor]?.priceModifier > 0 && (
+                    <span className="pd-option-extra"> (+${d.colors[selectedColor].priceModifier})</span>
+                  )}
                 </p>
                 <div className="pd-colors">
                   {d.colors.map((c, i) => (
@@ -207,7 +236,7 @@ export default function ProductDetail() {
                       className={`pd-color-swatch ${selectedColor === i ? 'pd-color-swatch--active' : ''}`}
                       style={{ background: c.hex }}
                       onClick={() => setSelectedColor(i)}
-                      title={c.name}
+                      title={c.priceModifier > 0 ? `${c.name} (+$${c.priceModifier})` : c.name}
                     />
                   ))}
                 </div>
@@ -225,16 +254,26 @@ export default function ProductDetail() {
                       className={`pd-storage-btn ${selectedStorage === i ? 'pd-storage-btn--active' : ''}`}
                       onClick={() => setSelectedStorage(i)}
                     >
-                      {s}
+                      {s.label}
+                      {s.priceModifier > 0 && <span className="pd-storage-extra"> (+${s.priceModifier})</span>}
                     </button>
                   ))}
                 </div>
               </div>
             )}
 
+            {/* 👇 NEW: stock status for the currently selected storage+color combination */}
+            {variantStock !== null && (
+              <p className={`pd-stock-indicator ${isOutOfStock ? 'pd-stock-indicator--out' : ''}`}>
+                {isOutOfStock
+                  ? 'Out of Stock for this combination'
+                  : `${variantStock} in stock`}
+              </p>
+            )}
+
             {/* CTA buttons */}
             <div className="pd-ctas">
-              <button className="pd-btn-cart" onClick={handleAddToCart}>
+              <button className="pd-btn-cart" onClick={handleAddToCart} disabled={isOutOfStock}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
                   <line x1="3" y1="6" x2="21" y2="6"/>
@@ -242,7 +281,9 @@ export default function ProductDetail() {
                 </svg>
                 Add to Cart
               </button>
-              <button className="pd-btn-buy" onClick={handleBuyNow}>Buy Now</button>
+              <button className="pd-btn-buy" onClick={handleBuyNow} disabled={isOutOfStock}>
+                {isOutOfStock ? 'Out of Stock' : 'Buy Now'}
+              </button>
             </div>
 
             {/* Specs */}

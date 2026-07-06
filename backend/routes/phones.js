@@ -16,13 +16,18 @@ const adminOnly = async (req, res, next) => {
   }
 }
 
+// 👇 NEW: sums up stockCount across all storage+color variants
+const calcTotalStock = (variants) =>
+  Array.isArray(variants) ? variants.reduce((sum, v) => sum + (v.stockCount || 0), 0) : 0
+
 // ── Shape phone for frontend ────────────────────────────────────────────────
 const shapePhone = (p) => ({
   id: p._id.toString(),            // ✅ string id for cart compatibility
   brand: p.brand || 'PhoneXio',
   name: p.name,
+  status: p.status || 'draft', // 👈 NEW: exposed directly so EditPhone doesn't have to guess it from the badge
   isNewArrival: p.isNewArrival || false,
-  badge: p.isNewArrival ? 'New Arrival' : (p.status === 'live' ? 'New Arrival' : null),
+  badge: p.isNewArrival ? 'New Arrival' : null, // 👈 FIXED: only shows when the checkbox is actually ticked
   badgeColor: 'cyan',
   rating: 4.5,
   highlight: p.specs?.processor || '',
@@ -33,12 +38,13 @@ const shapePhone = (p) => ({
   images: p.images || [],          // ✅ ALL images for detail page gallery
   detail: {
     name: p.name,
-    badge: p.isNewArrival ? 'New Arrival' : (p.status === 'live' ? 'New Arrival' : null),
+    badge: p.isNewArrival ? 'New Arrival' : null, // 👈 FIXED: same bug, was showing for any 'live' phone
     description: p.description || '',
     price: p.basePrice,
     originalPrice: null,
-    colors: p.colors?.length > 0 ? p.colors : [{ name: 'Default', hex: '#1a1f35' }],
-    storageOptions: p.storageOptions?.length > 0 ? p.storageOptions : ['128GB'],
+    colors: p.colors?.length > 0 ? p.colors : [{ name: 'Default', hex: '#1a1f35', priceModifier: 0 }],
+    storageOptions: p.storageOptions?.length > 0 ? p.storageOptions : [{ label: '128GB', priceModifier: 0 }],
+    variants: p.variants || [], // 👈 NEW: per storage+color stock, used by ProductDetail
     specs: [
       { icon: '⚡', label: 'Chip',    value: p.specs?.processor      || 'N/A' },
       { icon: '🖥️', label: 'Display', value: p.specs?.displayType    || 'N/A' },
@@ -55,13 +61,16 @@ const shapePhone = (p) => ({
 router.post('/', protect, adminOnly, async (req, res) => {
   try {
     const { name, brand, description, basePrice, status,
-            storageOptions, colors, specs, images, stockCount } = req.body
+            storageOptions, colors, variants, specs, images } = req.body
     if (!name || !basePrice) {
       return res.status(400).json({ message: 'Phone name and base price are required' })
     }
+    // 👇 NEW: total stock is always derived from variants, never trusted from the client directly
+    const stockCount = calcTotalStock(variants)
+
     const phone = await Phone.create({
       name, brand, description, basePrice, status,
-      storageOptions, colors, specs, images, stockCount,
+      storageOptions, colors, variants, specs, images, stockCount,
       createdBy: req.userId,
     })
     console.log('✅ Phone created:', phone.name)
@@ -106,7 +115,12 @@ router.get('/:id', async (req, res) => {
 // PUT /api/phones/:id
 router.put('/:id', protect, adminOnly, async (req, res) => {
   try {
-    const phone = await Phone.findByIdAndUpdate(req.params.id, req.body, { new: true })
+    const updateData = { ...req.body }
+    // 👇 NEW: recalculate the total whenever variants are part of the update
+    if (Array.isArray(updateData.variants)) {
+      updateData.stockCount = calcTotalStock(updateData.variants)
+    }
+    const phone = await Phone.findByIdAndUpdate(req.params.id, updateData, { new: true })
     if (!phone) return res.status(404).json({ message: 'Phone not found' })
     res.json({ message: 'Phone updated', phone: shapePhone(phone) })
   } catch (err) {

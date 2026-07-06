@@ -25,14 +25,26 @@ const phoneSchema = new mongoose.Schema(
       enum: ['live', 'draft', 'archived'],
       default: 'draft',
     },
-    storageOptions: {
-      type: [String], // e.g. ['128GB', '256GB', '512GB', '1TB']
-      default: [],
-    },
+    storageOptions: [
+      {
+        label: { type: String, required: true },
+        priceModifier: { type: Number, default: 0 },
+      },
+    ],
     colors: [
       {
         name: { type: String, required: true },
         hex: { type: String, required: true },
+        priceModifier: { type: Number, default: 0 },
+      },
+    ],
+    // 👇 NEW: stock tracked per storage+color combination
+    // e.g. { storageLabel: '256GB', colorName: 'Titanium', stockCount: 5 }
+    variants: [
+      {
+        storageLabel: { type: String, required: true },
+        colorName: { type: String, required: true },
+        stockCount: { type: Number, default: 0, min: 0 },
       },
     ],
     specs: {
@@ -49,6 +61,8 @@ const phoneSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    // 👇 stockCount is now an auto-calculated TOTAL (sum of all variant stock)
+    // kept for backward compatibility with product cards / listings
     stockCount: {
       type: Number,
       default: 0,
