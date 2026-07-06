@@ -2,6 +2,7 @@ const express = require('express')
 const router = express.Router()
 const User = require('../models/User')
 const Cart = require('../models/Cart')
+const Order = require('../models/Order')
 const Message = require('../models/Message')
 const protect = require('../middleware/auth')
 const bcrypt = require('bcryptjs')
@@ -31,6 +32,44 @@ const superAdminOnly = async (req, res, next) => {
     res.status(500).json({ message: 'Server error', error: err.message })
   }
 }
+
+// ── GET /api/admin/orders — All orders (for Admin Orders page) ──────────────────
+router.get('/orders', protect, adminOnly, async (req, res) => {
+  try {
+    const orders = await Order.find()
+      .populate('userId', 'name email')
+      .sort('-createdAt')
+    res.json(orders)
+  } catch (err) {
+    console.error('❌ Admin orders error:', err.message)
+    res.status(500).json({ message: 'Server error', error: err.message })
+  }
+})
+
+// ── PUT /api/admin/orders/:id/status — Update an order's status ─────────────────
+router.put('/orders/:id/status', protect, adminOnly, async (req, res) => {
+  try {
+    const { status } = req.body
+    const validStatuses = ['pending', 'packed', 'delivered', 'completed', 'cancelled']
+
+    if (!validStatuses.includes(status)) {
+      return res.status(400).json({ message: 'Invalid status value' })
+    }
+
+    const order = await Order.findById(req.params.id)
+    if (!order) {
+      return res.status(404).json({ message: 'Order not found' })
+    }
+
+    order.status = status
+    await order.save()
+
+    res.json({ message: 'Order status updated', order })
+  } catch (err) {
+    console.error('❌ Update order status error:', err.message)
+    res.status(500).json({ message: 'Server error', error: err.message })
+  }
+})
 
 // ── GET /api/admin/stats — Dashboard overview numbers ───────────────────────────
 router.get('/stats', protect, adminOnly, async (req, res) => {
