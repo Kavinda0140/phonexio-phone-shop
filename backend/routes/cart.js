@@ -16,25 +16,44 @@ router.get('/', protect, async (req, res) => {
 // POST /api/cart — Add item
 router.post('/', protect, async (req, res) => {
   try {
-    const { productId, name, brand, price, image, quantity } = req.body
+    const { productId, name, brand, price, image, quantity, color, storage, specs } = req.body
     if (!productId || !name || !price) {
       return res.status(400).json({ message: 'productId, name, and price required' })
     }
 
-    const pid = productId.toString()   // ✅ always store as string
+    const pid = productId.toString()
+    const itemColor = color || ''
+    const itemStorage = storage || ''
+
     let cart = await Cart.findOne({ userId: req.userId })
+
+    const newItemData = {
+      productId: pid,
+      name,
+      brand,
+      price,
+      image,
+      quantity: quantity || 1,
+      color: itemColor,
+      storage: itemStorage,
+      specs: specs || [],
+    }
 
     if (!cart) {
       cart = await Cart.create({
         userId: req.userId,
-        items: [{ productId: pid, name, brand, price, image, quantity: quantity || 1 }],
+        items: [newItemData],
       })
     } else {
-      const existing = cart.items.find(i => i.productId === pid)
+      // 👇 Match by productId + color + storage — different variants of the
+      // same phone are treated as separate cart lines instead of merging.
+      const existing = cart.items.find(
+        (i) => i.productId === pid && i.color === itemColor && i.storage === itemStorage
+      )
       if (existing) {
         existing.quantity += quantity || 1
       } else {
-        cart.items.push({ productId: pid, name, brand, price, image, quantity: quantity || 1 })
+        cart.items.push(newItemData)
       }
       await cart.save()
     }

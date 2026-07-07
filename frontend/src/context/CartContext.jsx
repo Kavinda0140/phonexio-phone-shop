@@ -3,6 +3,21 @@ import { createContext, useContext, useState, useEffect } from 'react'
 const CartContext = createContext()
 const API = 'http://localhost:5000/api/cart'
 
+// Maps a backend cart item (Mongo shape) to the frontend shape used across the app
+function mapCartItem(item) {
+  return {
+    id: item.productId,
+    name: item.name,
+    brand: item.brand,
+    price: item.price,
+    image: item.image,
+    quantity: item.quantity,
+    color: item.color || '',
+    storage: item.storage || '',
+    specs: item.specs || [],
+  }
+}
+
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState([])
   const [loading, setLoading] = useState(false)
@@ -11,36 +26,27 @@ export function CartProvider({ children }) {
 
   // ── Fetch cart from backend whenever app loads / user logs in ──────────────
   const fetchCart = async () => {
-    const token = getToken()
-    if (!token) {
-      setCartItems([])
-      return
-    }
-
-    try {
-      setLoading(true)
-      const res = await fetch(API, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      const data = await res.json()
-      if (res.ok) {
-        // Map backend items (productId) to frontend shape (id)
-        const mapped = data.items.map(item => ({
-          id: item.productId,
-          name: item.name,
-          brand: item.brand,
-          price: item.price,
-          image: item.image,
-          quantity: item.quantity,
-        }))
-        setCartItems(mapped)
-      }
-    } catch (err) {
-      console.error('Failed to fetch cart:', err)
-    } finally {
-      setLoading(false)
-    }
+  const token = getToken()
+  if (!token) {
+    setCartItems([])
+    return
   }
+
+  try {
+    setLoading(true)
+    const res = await fetch(API, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    const data = await res.json()
+    if (res.ok) {
+      setCartItems(data.items.map(mapCartItem)) // 👈 wenas kaḷа
+    }
+  } catch (err) {
+    console.error('Failed to fetch cart:', err)
+  } finally {
+    setLoading(false)
+  }
+}
 
   useEffect(() => {
     fetchCart()
@@ -48,41 +54,36 @@ export function CartProvider({ children }) {
 
   // ── Add item to cart (calls backend) ────────────────────────────────────────
   const addToCart = async (product) => {
-    const token = getToken()
-    if (!token) return
+  const token = getToken()
+  if (!token) return
 
-    try {
-      const res = await fetch(API, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          productId: product.id,
-          name: product.name,
-          brand: product.brand,
-          price: product.price,
-          image: product.image,
-          quantity: 1,
-        }),
-      })
-      const data = await res.json()
-      if (res.ok) {
-        const mapped = data.items.map(item => ({
-          id: item.productId,
-          name: item.name,
-          brand: item.brand,
-          price: item.price,
-          image: item.image,
-          quantity: item.quantity,
-        }))
-        setCartItems(mapped)
-      }
-    } catch (err) {
-      console.error('Failed to add to cart:', err)
+  try {
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        productId: product.id,
+        name: product.name,
+        brand: product.brand,
+        price: product.price,
+        image: product.image,
+        quantity: 1,
+        color: product.color || '',
+        storage: product.storage || '',
+        specs: product.specs || [],
+      }),
+    })
+    const data = await res.json()
+    if (res.ok) {
+      setCartItems(data.items.map(mapCartItem)) // 👈 wenas kaḷа
     }
+  } catch (err) {
+    console.error('Failed to add to cart:', err)
   }
+}
 
   // ── Remove item from cart ───────────────────────────────────────────────────
   const removeFromCart = async (id) => {

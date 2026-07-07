@@ -7,6 +7,17 @@ const orderItemSchema = new mongoose.Schema({
   price: { type: Number, required: true },
   image: { type: String },
   quantity: { type: Number, required: true, default: 1 },
+
+  // 👇 NEW: selected variant + static specs snapshot (same shape as Cart.js)
+  color: { type: String, default: '' },
+  storage: { type: String, default: '' },
+  specs: [
+    {
+      label: { type: String },
+      value: { type: String },
+      icon: { type: String },
+    },
+  ],
 })
 
 const orderSchema = new mongoose.Schema(
@@ -34,10 +45,10 @@ const orderSchema = new mongoose.Schema(
     tax: { type: Number, default: 0 },
     total: { type: Number, required: true },
     status: {
-  type: String,
-  enum: ['pending', 'packed', 'delivered', 'completed', 'cancelled'],
-  default: 'pending',
-},
+      type: String,
+      enum: ['pending', 'packed', 'delivered', 'completed', 'cancelled'],
+      default: 'pending',
+    },
   },
   { timestamps: true }
 )

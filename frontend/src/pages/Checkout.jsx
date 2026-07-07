@@ -476,14 +476,17 @@ export default function Checkout() {
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
-        items: cartItems.map(i => ({
-          productId: i.id,
-          name: i.name,
-          brand: i.brand,
-          price: i.price,
-          image: i.image,
-          quantity: i.quantity,
-        })),
+  items: cartItems.map(i => ({
+    productId: i.id,
+    name: i.name,
+    brand: i.brand,
+    price: i.price,
+    image: i.image,
+    quantity: i.quantity,
+    color: i.color || '',
+    storage: i.storage || '',
+    specs: i.specs || [],
+  })),
         shipping,
         paymentMethod,
         subtotal,
@@ -603,21 +606,35 @@ export default function Checkout() {
 
             <div className="co-summary__items">
               {cartItems.map(item => (
-                <div key={item.id} className="co-summary__item">
-                  <div className="co-summary__item-img">
-                    {item.image
-                      ? <img src={item.image} alt={item.name} />
-                      : <span>📱</span>
-                    }
-                  </div>
-                  <div className="co-summary__item-info">
-                    <p className="co-summary__item-name">{item.name}</p>
-                    <p className="co-summary__item-price">
-                      ${item.price.toLocaleString()}.00
-                    </p>
-                  </div>
-                </div>
-              ))}
+  <div key={item.id} className="co-review-item">
+    <div className="co-review-item__img">
+      {item.image
+        ? <img src={item.image} alt={item.name} />
+        : <span>📱</span>
+      }
+    </div>
+    <div className="co-review-item__info">
+      <p className="co-review-item__name">{item.name}</p>
+
+      {(item.color || item.storage) && (
+        <p className="co-review-item__variant">
+          {[item.color, item.storage].filter(Boolean).join(' • ')}
+        </p>
+      )}
+
+      {item.specs && item.specs.length > 0 && (
+        <p className="co-review-item__specs">
+          {item.specs.map(s => `${s.label}: ${s.value}`).join(' • ')}
+        </p>
+      )}
+
+      <p className="co-review-item__qty">Qty: {item.quantity}</p>
+    </div>
+    <p className="co-review-item__price">
+      ${(item.price * item.quantity).toLocaleString()}
+    </p>
+  </div>
+))}
             </div>
 
             <div className="co-summary__divider" />
