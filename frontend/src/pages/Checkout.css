@@ -695,3 +695,16 @@
 }
 
 .co-paypal-cancel:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.co-review-item__variant {
+  font-size: 11px;
+  color: var(--accent-cyan);
+  font-weight: 600;
+  margin: 2px 0;
+}
+
+.co-review-item__specs {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}

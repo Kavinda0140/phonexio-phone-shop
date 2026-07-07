@@ -123,7 +123,7 @@ export default function Contact() {
                   <input
                     type="text"
                     name="name"
-                    placeholder="John Doe"
+                    placeholder="Kunal Pan"
                     value={form.name}
                     onChange={handleChange}
                   />
@@ -133,7 +133,7 @@ export default function Contact() {
                   <input
                     type="email"
                     name="email"
-                    placeholder="john@example.com"
+                    placeholder="Example@gmail.com"
                     value={form.email}
                     onChange={handleChange}
                   />
@@ -193,7 +193,7 @@ export default function Contact() {
                   </span>
                   <div>
                     <p className="info-label">Email</p>
-                    <p className="info-value">hello@phonexio.tech</p>
+                    <p className="info-value">Admin@phonexio.tech</p>
                   </div>
                 </div>
 
@@ -205,7 +205,7 @@ export default function Contact() {
                   </span>
                   <div>
                     <p className="info-label">Phone</p>
-                    <p className="info-value">+1 (555) 012-3456</p>
+                    <p className="info-value"> +94 77 123 9876</p>
                   </div>
                 </div>
 
@@ -218,7 +218,7 @@ export default function Contact() {
                   </span>
                   <div>
                     <p className="info-label">Office</p>
-                    <p className="info-value">88 Silicon Way, Suite 400<br />San Francisco, CA 94105</p>
+                    <p className="info-value">125, Galle Road, Bambalapitiya<br />Colombo 04, Sri Lanka</p>
                   </div>
                 </div>
               </div>

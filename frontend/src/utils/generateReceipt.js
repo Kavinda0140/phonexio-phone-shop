@@ -74,12 +74,39 @@ export function generateReceiptPDF({ orderId, items, shipping, paymentMethod, su
   y += 10
   doc.setFont('helvetica', 'normal')
   items.forEach((item) => {
-    doc.text(item.name.length > 45 ? item.name.slice(0, 45) + '...' : item.name, 16, y)
-    doc.text(String(item.quantity), pageWidth - 70, y)
-    doc.text(`$${item.price.toLocaleString()}`, pageWidth - 45, y)
-    doc.text(`$${(item.price * item.quantity).toLocaleString()}`, pageWidth - 20, y, { align: 'right' })
-    y += 7
-  })
+  const itemName = item.name.length > 40 ? item.name.slice(0, 40) + '...' : item.name
+
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(9)
+  doc.setTextColor(0)
+  doc.text(itemName, 16, y)
+  doc.text(String(item.quantity), pageWidth - 70, y)
+  doc.text(`$${item.price.toLocaleString()}`, pageWidth - 45, y)
+  doc.text(`$${(item.price * item.quantity).toLocaleString()}`, pageWidth - 20, y, { align: 'right' })
+
+  // Selected variant (Finish / Storage)
+  const variantParts = []
+  if (item.color) variantParts.push(`Finish: ${item.color}`)
+  if (item.storage) variantParts.push(`Storage: ${item.storage}`)
+  if (variantParts.length > 0) {
+    y += 5
+    doc.setFontSize(8)
+    doc.setTextColor(130)
+    doc.text(variantParts.join('   •   '), 16, y)
+  }
+
+  // Static specs (Chip / Display / Battery / OS)
+  if (item.specs && item.specs.length > 0) {
+    y += 5
+    doc.setFontSize(8)
+    doc.setTextColor(130)
+    const specsLine = item.specs.map(s => `${s.label}: ${s.value}`).join('   •   ')
+    doc.text(specsLine.length > 95 ? specsLine.slice(0, 95) + '...' : specsLine, 16, y)
+  }
+
+  doc.setTextColor(0)
+  y += 9
+})
 
   y += 4
   doc.setDrawColor(220)
