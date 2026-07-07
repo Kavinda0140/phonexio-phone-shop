@@ -254,30 +254,31 @@ export default function AddPhone() {
         </div>
       )}
 
-      {/* ── Row 1: General info + Pricing/Status ── */}
+      {/* ── Row 1: General info + Media/Assets (left) + Pricing/Status (right) ── */}
       <div className="ap-row">
-        <div className="ap-card ap-card--wide">
-          <h2 className="ap-card-title">
-            <Icon name="info" /> General Information
-          </h2>
+        <div className="ap-col-wide">
+          <div className="ap-card">
+            <h2 className="ap-card-title">
+              <Icon name="info" /> General Information
+            </h2>
 
-          <div className="ap-field-row">
-            <div className="ap-field">
-              <label>Phone Name</label>
-              <input
-                type="text"
-                placeholder="e.g. Phonexio Ultra X"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-            <div className="ap-field">
-              <label>Brand</label>
-              <select value={brand} onChange={(e) => setBrand(e.target.value)}>
-                <option>Phonexio Original</option>
-                <option>Apple</option>
-                <option>Samsung</option>
-                <option>Oppo</option>
+            <div className="ap-field-row">
+              <div className="ap-field">
+                <label>Phone Name</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Phonexio Ultra X"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </div>
+              <div className="ap-field">
+                <label>Brand</label>
+                <select value={brand} onChange={(e) => setBrand(e.target.value)}>
+                  <option>Phonexio Original</option>
+                  <option>Apple</option>
+                  <option>Samsung</option>
+                  <option>Oppo</option>
                 <option>Redmi</option>
                 <option>Honor</option>
                 <option>Nokia</option>
@@ -297,6 +298,36 @@ export default function AddPhone() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
+          </div>
+          </div>
+
+          {/* 👇 MOVED: Media & Assets now sits below General Information, in the wide column */}
+          <div className="ap-card">
+            <h2 className="ap-card-title"><Icon name="cloud" /> Media &amp; Assets</h2>
+
+            <label className="ap-dropzone">
+              <input type="file" accept="image/*" multiple hidden onChange={handleImageUpload} />
+              <Icon name="image-plus" />
+              <p>Drag and drop high-res images</p>
+              <span>PNG, JPG, or HEIC (Max 10MB)</span>
+              <span className="ap-browse-btn">Browse Files</span>
+            </label>
+
+            {images.length > 0 && (
+              <div className="ap-image-grid">
+                {images.map((img, i) => (
+                  <div key={i} className="ap-image-thumb">
+                    <img src={img} alt={`upload-${i}`} />
+                    <button type="button" onClick={() => removeImage(i)}>×</button>
+                  </div>
+                ))}
+                {Array.from({ length: Math.max(0, 3 - images.length) }).map((_, i) => (
+                  <div key={`empty-${i}`} className="ap-image-thumb ap-image-thumb--empty">
+                    <Icon name="image" />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -364,10 +395,9 @@ export default function AddPhone() {
         </div>
       </div>
 
-      {/* ── Row 2: Technical specs + Media ── */}
-      <div className="ap-row">
-        <div className="ap-card ap-card--wide">
-          <h2 className="ap-card-title"><Icon name="sliders" /> Technical Specs</h2>
+      {/* ── Row 2: Technical Specs (now standalone, full width) ── */}
+      <div className="ap-card">
+        <h2 className="ap-card-title"><Icon name="sliders" /> Technical Specs</h2>
 
           <label className="ap-section-label">Storage Options</label>
           <div className="ap-chip-row">
@@ -553,37 +583,6 @@ export default function AddPhone() {
             </>
           )}
         </div>
-
-        <div className="ap-col-narrow">
-          <div className="ap-card">
-            <h2 className="ap-card-title"><Icon name="cloud" /> Media &amp; Assets</h2>
-
-            <label className="ap-dropzone">
-              <input type="file" accept="image/*" multiple hidden onChange={handleImageUpload} />
-              <Icon name="image-plus" />
-              <p>Drag and drop high-res images</p>
-              <span>PNG, JPG, or HEIC (Max 10MB)</span>
-              <span className="ap-browse-btn">Browse Files</span>
-            </label>
-
-            {images.length > 0 && (
-              <div className="ap-image-grid">
-                {images.map((img, i) => (
-                  <div key={i} className="ap-image-thumb">
-                    <img src={img} alt={`upload-${i}`} />
-                    <button type="button" onClick={() => removeImage(i)}>×</button>
-                  </div>
-                ))}
-                {Array.from({ length: Math.max(0, 3 - images.length) }).map((_, i) => (
-                  <div key={`empty-${i}`} className="ap-image-thumb ap-image-thumb--empty">
-                    <Icon name="image" />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
 
       {/* ── Row 3: Detailed spec matrix ── */}
       <div className="ap-card">
