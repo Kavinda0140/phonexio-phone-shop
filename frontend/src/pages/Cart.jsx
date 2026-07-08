@@ -119,7 +119,7 @@ export default function Cart() {
 
             <button
               className="summary-checkout-btn"
-              onClick={() => alert('Checkout coming soon!')}
+              onClick={() => navigate('/checkout')}
             >
               Proceed to Checkout
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
