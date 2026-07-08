@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import './Contact.css'
 
 const API = 'http://localhost:5000/api/messages'
@@ -247,8 +248,8 @@ export default function Contact() {
             Check our detailed FAQ or technical documentation for immediate answers.
           </p>
           <div className="banner-btns">
-            <button className="banner-btn">Support Center</button>
-            <button className="banner-btn">FAQ Section</button>
+            <Link to="/terms-of-service" className="banner-btn">Support Center</Link>
+            <Link to="/faq" className="banner-btn">FAQ Section</Link>
           </div>
         </div>
 
