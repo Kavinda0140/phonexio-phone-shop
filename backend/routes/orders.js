@@ -3,6 +3,7 @@ const router = express.Router()
 const Order = require('../models/Order')
 const Cart = require('../models/Cart')
 const protect = require('../middleware/auth')
+const Phone = require('../models/Phone')
 
 // ── POST /api/orders — Place order ──────────────────────────────────────────
 router.post('/', protect, async (req, res) => {
@@ -26,6 +27,29 @@ router.post('/', protect, async (req, res) => {
       tax,
       total,
     })
+
+    // 👇 NEW: deduct purchased quantity from the phone's stock
+    for (const item of items) {
+      const phone = await Phone.findById(item.productId)
+      if (!phone) continue
+
+      if (item.color && item.storage && phone.variants?.length > 0) {
+        // Reduce stock on the specific storage+color variant that was purchased
+        const variant = phone.variants.find(
+          (v) => v.colorName === item.color && v.storageLabel === item.storage
+        )
+        if (variant) {
+          variant.stockCount = Math.max(0, variant.stockCount - item.quantity)
+        }
+        // Recalculate the total stockCount from all variants
+        phone.stockCount = phone.variants.reduce((sum, v) => sum + (v.stockCount || 0), 0)
+      } else {
+        // Fallback for phones without variant data — deduct directly from the total
+        phone.stockCount = Math.max(0, (phone.stockCount || 0) - item.quantity)
+      }
+
+      await phone.save()
+    }
 
     // Clear the user's cart after placing order
     await Cart.findOneAndUpdate({ userId: req.userId }, { items: [] })

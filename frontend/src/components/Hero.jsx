@@ -23,7 +23,7 @@ chip and a revolutionary quad-lens optical system.
           </p>
           <div className="hero-actions">
             <button className="btn-primary" onClick={() => navigate('/products')}>Shop Now</button>
-            <button className="btn-outline">Learn More</button>
+            <button className="btn-outline" onClick={() => navigate('/about')}>Learn More</button>
           </div>
         </div>
         <div className="hero-image-wrap">
