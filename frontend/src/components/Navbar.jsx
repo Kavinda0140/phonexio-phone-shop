@@ -8,6 +8,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [user, setUser] = useState(null)
   const [uploading, setUploading] = useState(false)
@@ -141,11 +142,21 @@ export default function Navbar() {
 
         <div className="navbar-actions">
           <div className="search-box">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-            </svg>
-            <input type="text" placeholder="Search devices..." />
-          </div>
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+  </svg>
+  <input
+    type="text"
+    placeholder="Search devices..."
+    value={searchTerm}
+    onChange={(e) => setSearchTerm(e.target.value)}
+    onKeyDown={(e) => {
+      if (e.key === 'Enter' && searchTerm.trim()) {
+        navigate(`/products?search=${encodeURIComponent(searchTerm.trim())}`)
+      }
+    }}
+  />
+</div>
 
           {/* Cart icon with badge */}
           <button className="icon-btn navbar-cart-btn" onClick={handleCartClick}>

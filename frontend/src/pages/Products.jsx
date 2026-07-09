@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import ProductFilters from '../components/ProductFilters'
 import ProductCard from '../components/ProductCard'
 import Pagination from '../components/Pagination'
@@ -14,6 +15,9 @@ const defaultFilters = {
 }
 
 export default function Products() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const searchTerm = searchParams.get('search') || ''
+
   const [allProducts, setAllProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -44,15 +48,28 @@ export default function Products() {
     fetchPhones()
   }, [])
 
+  // Reset to page 1 whenever the navbar search term changes
+  useEffect(() => {
+    setPage(1)
+  }, [searchTerm])
+
   const filtered = useMemo(() => {
-  return allProducts.filter((p) => {
-    if (filters.brands.length > 0 && !filters.brands.includes(p.brand)) return false
-    if (p.price > filters.maxPrice) return false
-    if (filters.newArrival === 'new' && !p.isNewArrival) return false
-    if (filters.newArrival === 'not-new' && p.isNewArrival) return false
-    return true
-  })
-}, [allProducts, filters])
+    return allProducts.filter((p) => {
+      if (filters.brands.length > 0 && !filters.brands.includes(p.brand)) return false
+      if (p.price > filters.maxPrice) return false
+      if (filters.newArrival === 'new' && !p.isNewArrival) return false
+      if (filters.newArrival === 'not-new' && p.isNewArrival) return false
+
+      if (searchTerm.trim()) {
+        const term = searchTerm.toLowerCase()
+        const nameMatch = p.name?.toLowerCase().includes(term)
+        const brandMatch = p.brand?.toLowerCase().includes(term)
+        if (!nameMatch && !brandMatch) return false
+      }
+
+      return true
+    })
+  }, [allProducts, filters, searchTerm])
 
   const totalPages = Math.ceil(filtered.length / PER_PAGE)
   const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
@@ -60,6 +77,10 @@ export default function Products() {
   const handleFilterChange = (next) => {
     setFilters(next)
     setPage(1)
+  }
+
+  const clearSearch = () => {
+    setSearchParams({})
   }
 
   // Get unique brands from fetched phones
@@ -82,6 +103,13 @@ export default function Products() {
             </span>
           </div>
 
+          {searchTerm && (
+            <div className="products-search-tag">
+              Search results for: <strong>"{searchTerm}"</strong>
+              <button onClick={clearSearch}>✕ Clear</button>
+            </div>
+          )}
+
           {loading ? (
             <div className="products-loading">
               <div className="products-loading__spinner" />
@@ -100,7 +128,7 @@ export default function Products() {
           ) : (
             <div className="products-empty">
               <p>No products match your filters.</p>
-              <button onClick={() => handleFilterChange(defaultFilters)}>
+              <button onClick={() => { handleFilterChange(defaultFilters); clearSearch() }}>
                 Clear Filters
               </button>
             </div>
