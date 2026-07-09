@@ -10,7 +10,7 @@ const PER_PAGE = 6
 const defaultFilters = {
   brands: [],
   maxPrice: 5000,
-  features: [],
+  newArrival: 'all',
 }
 
 export default function Products() {
@@ -45,12 +45,14 @@ export default function Products() {
   }, [])
 
   const filtered = useMemo(() => {
-    return allProducts.filter((p) => {
-      if (filters.brands.length > 0 && !filters.brands.includes(p.brand)) return false
-      if (p.price > filters.maxPrice) return false
-      return true
-    })
-  }, [allProducts, filters])
+  return allProducts.filter((p) => {
+    if (filters.brands.length > 0 && !filters.brands.includes(p.brand)) return false
+    if (p.price > filters.maxPrice) return false
+    if (filters.newArrival === 'new' && !p.isNewArrival) return false
+    if (filters.newArrival === 'not-new' && p.isNewArrival) return false
+    return true
+  })
+}, [allProducts, filters])
 
   const totalPages = Math.ceil(filtered.length / PER_PAGE)
   const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)

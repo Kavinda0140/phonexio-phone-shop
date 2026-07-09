@@ -2,7 +2,6 @@ import { useState } from 'react'
 import './ProductFilters.css'
 
 const MAX_PRICE = 5000
-const featuresList = ['5G Support', 'Foldable', 'OLED Display']
 
 export default function ProductFilters({ filters, onChange, brands = [] }) {
   const toggleBrand = (brand) => {
@@ -12,14 +11,11 @@ export default function ProductFilters({ filters, onChange, brands = [] }) {
     onChange({ ...filters, brands: next })
   }
 
-  const toggleFeature = (feat) => {
-    const next = filters.features.includes(feat)
-      ? filters.features.filter((f) => f !== feat)
-      : [...filters.features, feat]
-    onChange({ ...filters, features: next })
+  const setNewArrival = (value) => {
+    onChange({ ...filters, newArrival: value })
   }
 
-  const clearAll = () => onChange({ brands: [], maxPrice: MAX_PRICE, features: [] })
+  const clearAll = () => onChange({ brands: [], maxPrice: MAX_PRICE, newArrival: 'all' })
 
   return (
     <aside className="product-filters">
@@ -60,20 +56,42 @@ export default function ProductFilters({ filters, onChange, brands = [] }) {
         </div>
       </div>
 
-      {/* Features */}
+      {/* New Arrival */}
       <div className="filter-section">
-        <p className="filter-label">Features</p>
-        {featuresList.map((f) => (
-          <label key={f} className="filter-checkbox">
-            <input
-              type="checkbox"
-              checked={filters.features.includes(f)}
-              onChange={() => toggleFeature(f)}
-            />
-            <span className="checkmark" />
-            {f}
-          </label>
-        ))}
+        <p className="filter-label">New Arrival</p>
+
+        <label className="filter-radio">
+          <input
+            type="radio"
+            name="newArrival"
+            checked={filters.newArrival === 'all'}
+            onChange={() => setNewArrival('all')}
+          />
+          <span className="radio-dot" />
+          All Products
+        </label>
+
+        <label className="filter-radio">
+          <input
+            type="radio"
+            name="newArrival"
+            checked={filters.newArrival === 'new'}
+            onChange={() => setNewArrival('new')}
+          />
+          <span className="radio-dot" />
+          New Arrival Only
+        </label>
+
+        <label className="filter-radio">
+          <input
+            type="radio"
+            name="newArrival"
+            checked={filters.newArrival === 'not-new'}
+            onChange={() => setNewArrival('not-new')}
+          />
+          <span className="radio-dot" />
+          Not New Arrival
+        </label>
       </div>
 
       <button className="clear-btn" onClick={clearAll}>Clear All Filters</button>
