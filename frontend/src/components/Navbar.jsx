@@ -124,6 +124,9 @@ export default function Navbar() {
           <li><NavLink to="/" end>Home</NavLink></li>
           <li><NavLink to="/products">Products</NavLink></li>
           <li><NavLink to="/contact">Contact</NavLink></li>
+          {user && (
+            <li><NavLink to="/my-orders">My Orders</NavLink></li>
+          )}
           <li>
             {user ? null : (
               <NavLink

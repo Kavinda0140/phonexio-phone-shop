@@ -8,6 +8,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy'
 import TermsOfService from './pages/TermsOfService'
 import FAQ from './pages/FAQ'
 import Products from './pages/Products'
+import MyOrders from './pages/MyOrders'
 import ProductDetail from './pages/ProductDetail'
 import Contact from './pages/Contact'
 import Login from './pages/Login'
@@ -43,6 +44,7 @@ function App() {
             <Route path="terms-of-service" element={<TermsOfService />} />
             <Route path="faq" element={<FAQ />} />
             <Route path="products" element={<Products />} />
+            <Route path="/my-orders" element={<MyOrders />} />
             <Route path="products/:id" element={<ProductDetail />} />
             <Route path="contact" element={<Contact />} />
             <Route path="cart" element={<Cart />} />

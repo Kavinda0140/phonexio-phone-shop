@@ -380,3 +380,22 @@
   margin: 6px 0 0;
   padding: 0 14px;
 }
+
+.navbar-dropdown__link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink, #12172B);
+  cursor: pointer;
+  text-align: left;
+}
+
+.navbar-dropdown__link:hover {
+  background: #F5F6FA;
+}
