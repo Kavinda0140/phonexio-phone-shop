@@ -71,60 +71,53 @@
   color: var(--text-primary);
 }
 
-.footer-newsletter h5 {
+/* ── Footer contact details (replaces the old newsletter signup) ───────────── */
+.footer-contact h5 {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent-cyan);
-  margin-bottom: 8px;
-}
-
-.footer-newsletter p {
-  font-size: 13px;
-  color: var(--text-secondary);
   margin-bottom: 16px;
 }
 
-.newsletter-form {
+.footer-contact__list {
+  list-style: none;
   display: flex;
-  gap: 8px;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.newsletter-form input {
-  flex: 1;
+.footer-contact__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.footer-contact__row a {
+  color: var(--text-secondary);
+  transition: color 0.2s;
+}
+
+.footer-contact__row a:hover {
+  color: var(--text-primary);
+}
+
+.footer-contact__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 13px;
-  color: var(--text-primary);
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-.newsletter-form input:focus {
-  border-color: var(--accent-cyan);
-}
-
-.newsletter-form input::placeholder {
-  color: var(--text-muted);
-}
-
-.newsletter-form button {
-  background: var(--accent-cyan);
-  color: #000;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 20px;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  transition: opacity 0.2s;
-}
-
-.newsletter-form button:hover {
-  opacity: 0.85;
+  color: var(--accent-cyan);
+  margin-top: -1px;
 }
 
 .footer-bottom {
