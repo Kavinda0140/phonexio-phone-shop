@@ -68,3 +68,18 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.categories .section-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary, #a0a8c0);
+  margin-top: -8px;
+  margin-bottom: 24px;
+}
+ 
+.eco-card--static {
+  cursor: default;
+}
+ 
+.eco-card--static:hover {
+  transform: none;
+}
