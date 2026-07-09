@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import './ProductDetail.css'
 
@@ -55,6 +55,7 @@ const FALLBACK_GRADIENTS = [
 export default function ProductDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { addToCart } = useCart()
 
   const [product, setProduct] = useState(null)
@@ -103,6 +104,16 @@ const fetchReviews = async () => {
 useEffect(() => {
   fetchReviews()
 }, [id])
+
+// Auto-open the review form when arriving from "My Orders" (?review=1)
+useEffect(() => {
+  if (product && searchParams.get('review') === '1') {
+    setShowReviewForm(true)
+    setTimeout(() => {
+      document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 150)
+  }
+}, [product, searchParams])
 
 const handleSubmitReview = async () => {
   const token = localStorage.getItem('token')
@@ -408,7 +419,7 @@ const handleBuyNow = () => {
         </div>
 
         {/* Reviews */}
-<div className="pd-reviews">
+<div className="pd-reviews" id="reviews">
   <div className="pd-reviews-header">
     <div>
       <h2 className="pd-reviews-title">Customer Reviews</h2>

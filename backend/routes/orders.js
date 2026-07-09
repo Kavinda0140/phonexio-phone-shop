@@ -3,6 +3,7 @@ const router = express.Router()
 const Order = require('../models/Order')
 const Cart = require('../models/Cart')
 const protect = require('../middleware/auth')
+const authMiddleware = require('../middleware/auth')
 const Phone = require('../models/Phone')
 
 // ── POST /api/orders — Place order ──────────────────────────────────────────
@@ -48,7 +49,7 @@ router.post('/', protect, async (req, res) => {
         phone.stockCount = Math.max(0, (phone.stockCount || 0) - item.quantity)
       }
 
-      await phone.save()
+      await phone.save({ validateModifiedOnly: true })
     }
 
     // Clear the user's cart after placing order
@@ -69,6 +70,16 @@ router.get('/my', protect, async (req, res) => {
     res.json({ orders })
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message })
+  }
+})
+
+// GET /api/orders/my-orders - logged in user's own orders
+router.get('/my-orders', authMiddleware, async (req, res) => {
+  try {
+    const orders = await Order.find({ userId: req.userId }).sort({ createdAt: -1 })
+    res.json(orders)
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to fetch orders' })
   }
 })
 
