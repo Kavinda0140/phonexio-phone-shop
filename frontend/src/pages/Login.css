@@ -205,3 +205,10 @@
     align-items: stretch;
   }
 }
+
+.auth-field-error {
+  color: #ef4444;
+  font-size: 12px;
+  margin-top: 4px;
+  display: block;
+}

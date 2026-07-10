@@ -37,7 +37,7 @@ const superAdminOnly = async (req, res, next) => {
 router.get('/orders', protect, adminOnly, async (req, res) => {
   try {
     const orders = await Order.find()
-      .populate('userId', 'name email')
+      .populate('userId', 'name email phone')
       .sort('-createdAt')
     res.json(orders)
   } catch (err) {

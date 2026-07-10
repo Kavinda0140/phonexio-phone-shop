@@ -13,23 +13,40 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' })
+  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', confirmPassword: '' })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [phoneError, setPhoneError] = useState('')
 
   const toggleMode = (event) => {
     event.preventDefault()
     setIsRegister((prev) => !prev)
     setError('')
     setSuccess('')
-    setForm({ name: '', email: '', password: '', confirmPassword: '' })
+    setPhoneError('')
+    setForm({ name: '', email: '', phone: '', password: '', confirmPassword: '' })
   }
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value })
+  const { name, value } = e.target
+  if (name === 'phone') {
+    const digitsOnly = value.replace(/\D/g, '').slice(0, 10)
+    setForm({ ...form, phone: digitsOnly })
     setError('')
+    setPhoneError('')
+    return
   }
+  setForm({ ...form, [name]: value })
+  setError('')
+  }
+
+  const handlePhoneBlur = () => {
+  if (!form.phone) return
+  if (!/^0[0-9]{9}$/.test(form.phone)) {
+    setPhoneError('Enter a valid 10-digit number starting with 0')
+  }
+}
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -37,15 +54,18 @@ export default function Login() {
     setSuccess('')
 
     if (isRegister) {
-      if (!form.name || !form.email || !form.password || !form.confirmPassword) {
-        return setError('All fields are required.')
-      }
-      if (form.password !== form.confirmPassword) {
-        return setError('Passwords do not match.')
-      }
-      if (form.password.length < 6) {
-        return setError('Password must be at least 6 characters.')
-      }
+  if (!form.name || !form.email || !form.phone || !form.password || !form.confirmPassword) {
+    return setError('All fields are required.')
+  }
+  if (!/^0[0-9]{9}$/.test(form.phone)) {
+    return setError('Please enter a valid 10-digit phone number starting with 0.')
+  }
+  if (form.password !== form.confirmPassword) {
+    return setError('Passwords do not match.')
+  }
+  if (form.password.length < 6) {
+    return setError('Password must be at least 6 characters.')
+  }
     } else {
       if (!form.email || !form.password) {
         return setError('Email and password are required.')
@@ -57,7 +77,7 @@ export default function Login() {
     try {
       const endpoint = isRegister ? `${API}/register` : `${API}/login`
       const body = isRegister
-        ? { name: form.name, email: form.email, password: form.password }
+        ? { name: form.name, email: form.email, phone: form.phone, password: form.password }
         : { email: form.email, password: form.password }
 
       const res = await fetch(endpoint, {
@@ -134,6 +154,23 @@ export default function Login() {
             <label className="auth-field">
               <span>Full Name</span>
               <input type="text" name="name" placeholder="Kunal Pan" value={form.name} onChange={handleChange} required />
+            </label>
+          )}
+
+          {isRegister && (
+            <label className="auth-field">
+              <span>Phone Number</span>
+              <input
+                type="tel"
+                name="phone"
+                placeholder="0771234567"
+                value={form.phone}
+                onChange={handleChange}
+                onBlur={handlePhoneBlur}
+                maxLength={10}
+                required
+              />
+              {phoneError && <span className="auth-field-error">{phoneError}</span>}
             </label>
           )}
 

@@ -39,11 +39,12 @@ function formatTime(dateStr) {
 }
 
 function downloadCSV(users) {
-  const header = ['User ID', 'Name', 'Email', 'Role', 'Registration Date', 'Registration Time']
+  const header = ['User ID', 'Name', 'Email', 'Phone', 'Role', 'Registration Date', 'Registration Time']
   const rows = users.map((u) => [
     `#PX-${u._id.slice(-4).toUpperCase()}`,
     u.name,
     u.email,
+    u.phone || '',
     u.role,
     formatDate(u.createdAt),
     formatTime(u.createdAt),
@@ -198,6 +199,7 @@ export default function Users() {
                   <th>User ID</th>
                   <th>Name</th>
                   <th>Email</th>
+                  <th>Phone</th>
                   <th>Role</th>
                   <th>Registration Date</th>
                   <th>Registration Time</th>
@@ -219,6 +221,7 @@ export default function Users() {
                       </div>
                     </td>
                     <td className="users-email">{u.email}</td>
+                    <td className="users-phone">{u.phone || '—'}</td>
                     <td>
                       <span className={`role-badge role-badge--${u.role}`}>
                         {u.role === 'admin' ? 'Admin' : 'Customer'}

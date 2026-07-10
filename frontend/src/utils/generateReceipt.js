@@ -18,7 +18,7 @@ export function generateReceiptPDF({ orderId, items, shipping, paymentMethod, su
   y += 6
   doc.setFontSize(9)
   doc.setTextColor(120)
-  doc.text('Global Headquarters, 100 Silicon Way, Tech City, CA 94025', 14, y)
+  doc.text('125, Galle Road, Bambalapitiya, Colombo 04, Sri Lanka', 14, y)
   doc.setTextColor(0)
 
   y += 10
@@ -55,6 +55,8 @@ export function generateReceiptPDF({ orderId, items, shipping, paymentMethod, su
   doc.text(`${shipping.firstName} ${shipping.lastName}`, 14, y)
   y += 5
   doc.text(`${shipping.address}, ${shipping.city} ${shipping.postalCode}`, 14, y)
+  y += 5
+  doc.text(`Phone: ${shipping.phone || 'N/A'}`, 14, y)
 
   // ── Items table ─────────────────────────────────────────────────────────
   y += 12
@@ -141,7 +143,9 @@ export function generateReceiptPDF({ orderId, items, shipping, paymentMethod, su
   doc.setTextColor(140)
   doc.text('Thank you for shopping with Phonexio!', pageWidth / 2, y, { align: 'center' })
   y += 5
-  doc.text('For support, contact support@phonexio.com', pageWidth / 2, y, { align: 'center' })
+  doc.text('For support, contact Admin@phonexio.tech', pageWidth / 2, y, { align: 'center' })
+  y += 5
+  doc.text('Hotline: +94 77 123 9876', pageWidth / 2, y, { align: 'center' })
 
   // ── Download ────────────────────────────────────────────────────────────
   doc.save(`Phonexio-Receipt-${orderId}.pdf`)
