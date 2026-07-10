@@ -20,8 +20,8 @@ router.post('/register', async (req, res) => {
     const { name, email, phone, password } = req.body
 
     if (!name || !email || !phone || !password) {
-  return res.status(400).json({ message: 'All fields are required' })
-}
+      return res.status(400).json({ message: 'All fields are required' })
+    }
 
     const existingUser = await User.findOne({ email })
     if (existingUser) {
@@ -48,6 +48,7 @@ router.post('/register', async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        phone: user.phone,
         role: user.role,
         isSuperAdmin: user.isSuperAdmin, // always false for public register
         profilePicture: user.profilePicture || '',
@@ -89,6 +90,7 @@ router.post('/login', async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        phone: user.phone,
         role: user.role, // 👈 frontend uses this to decide where to redirect
         isSuperAdmin: user.isSuperAdmin, // 👈 frontend uses this to show/hide "Add Admin"
         profilePicture: user.profilePicture || '',
@@ -96,6 +98,75 @@ router.post('/login', async (req, res) => {
     })
   } catch (err) {
     console.error('❌ Login error:', err.message)
+    res.status(500).json({ message: 'Server error', error: err.message })
+  }
+})
+
+// ── GET /api/auth/me — get the logged-in user's own profile ────────────────────
+// 👈 NEW: used by the My Account page to load fresh details on page load
+router.get('/me', protect, async (req, res) => {
+  try {
+    const user = await User.findById(req.userId).select('-password')
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' })
+    }
+    res.json({
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        isSuperAdmin: user.isSuperAdmin,
+        profilePicture: user.profilePicture || '',
+      },
+    })
+  } catch (err) {
+    console.error('❌ Get profile error:', err.message)
+    res.status(500).json({ message: 'Server error', error: err.message })
+  }
+})
+
+// ── PUT /api/auth/update-profile — logged-in user updates name/email/phone ─────
+// 👈 NEW: used by the My Account page's Edit button
+router.put('/update-profile', protect, async (req, res) => {
+  try {
+    const { name, email, phone } = req.body
+
+    if (!name || !email || !phone) {
+      return res.status(400).json({ message: 'Name, email and phone are required' })
+    }
+
+    // If changing email, make sure the new one isn't already taken by someone else
+    const existing = await User.findOne({ email, _id: { $ne: req.userId } })
+    if (existing) {
+      return res.status(400).json({ message: 'Email already in use by another account' })
+    }
+
+    const user = await User.findById(req.userId)
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' })
+    }
+
+    user.name = name
+    user.email = email
+    user.phone = phone
+    await user.save()
+
+    res.json({
+      message: 'Profile updated successfully',
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        isSuperAdmin: user.isSuperAdmin,
+        profilePicture: user.profilePicture || '',
+      },
+    })
+  } catch (err) {
+    console.error('❌ Update profile error:', err.message)
     res.status(500).json({ message: 'Server error', error: err.message })
   }
 })

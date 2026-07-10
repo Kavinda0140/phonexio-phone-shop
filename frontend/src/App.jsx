@@ -4,6 +4,7 @@ import { CartProvider } from './context/CartContext'
 import MainLayout from './layouts/MainLayout'
 import Home from './pages/Home'
 import About from './pages/About'
+import MyAccount from './pages/MyAccount'
 import PrivacyPolicy from './pages/PrivacyPolicy'
 import TermsOfService from './pages/TermsOfService'
 import FAQ from './pages/FAQ'
@@ -40,6 +41,7 @@ function App() {
           <Route path="/" element={<MainLayout />}>
             <Route index element={<Home />} />
             <Route path="about" element={<About />} />
+            <Route path="/my-account" element={<MyAccount />} />
             <Route path="privacy-policy" element={<PrivacyPolicy />} />
             <Route path="terms-of-service" element={<TermsOfService />} />
             <Route path="faq" element={<FAQ />} />
