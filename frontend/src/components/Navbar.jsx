@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useNavigate, Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import './Navbar.css'
 
@@ -142,21 +142,21 @@ export default function Navbar() {
 
         <div className="navbar-actions">
           <div className="search-box">
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-  </svg>
-  <input
-    type="text"
-    placeholder="Search devices..."
-    value={searchTerm}
-    onChange={(e) => setSearchTerm(e.target.value)}
-    onKeyDown={(e) => {
-      if (e.key === 'Enter' && searchTerm.trim()) {
-        navigate(`/products?search=${encodeURIComponent(searchTerm.trim())}`)
-      }
-    }}
-  />
-</div>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input
+              type="text"
+              placeholder="Search devices..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && searchTerm.trim()) {
+                  navigate(`/products?search=${encodeURIComponent(searchTerm.trim())}`)
+                }
+              }}
+            />
+          </div>
 
           {/* Cart icon with badge */}
           <button className="icon-btn navbar-cart-btn" onClick={handleCartClick}>
@@ -224,10 +224,15 @@ export default function Navbar() {
                       style={{ display: 'none' }}
                     />
 
-                    <div>
+                    {/* 👇 name/email now link to My Account */}
+                    <Link
+                      to="/my-account"
+                      className="navbar-dropdown__identity"
+                      onClick={() => setDropdownOpen(false)}
+                    >
                       <p className="navbar-dropdown__name">{user.name}</p>
                       <p className="navbar-dropdown__email">{user.email}</p>
-                    </div>
+                    </Link>
                   </div>
 
                   {uploadError && (
@@ -235,6 +240,20 @@ export default function Navbar() {
                   )}
 
                   <hr className="navbar-dropdown__divider" />
+
+                  {/* 👇 NEW: My Account link */}
+                  <Link
+                    to="/my-account"
+                    className="navbar-dropdown__myaccount"
+                    onClick={() => setDropdownOpen(false)}
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                      <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    My Account
+                  </Link>
+
                   <button className="navbar-dropdown__logout" onClick={handleLogout}>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>

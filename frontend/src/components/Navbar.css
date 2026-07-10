@@ -399,3 +399,22 @@
 .navbar-dropdown__link:hover {
   background: #F5F6FA;
 }
+
+.navbar-dropdown__identity {
+  display: block;
+}
+
+.navbar-dropdown__myaccount {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: color 0.2s;
+}
+
+.navbar-dropdown__myaccount:hover {
+  color: var(--text-primary);
+}

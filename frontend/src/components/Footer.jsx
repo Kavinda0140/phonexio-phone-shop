@@ -47,6 +47,7 @@ export default function Footer() {
           <div className="footer-links-group">
             <h5>Customer Care</h5>
             <ul>
+              <li><Link to="/my-account">My Account</Link></li>
               <li><Link to="/privacy-policy">Privacy Policy</Link></li>
               <li><Link to="/terms-of-service">Terms of Service</Link></li>
               <li><Link to="/faq">FAQ Section</Link></li>

@@ -1,0 +1,259 @@
+.my-account-page {
+  min-height: 60vh;
+  padding: 48px 0 80px;
+}
+
+.my-account-container {
+  max-width: 560px;
+}
+
+.my-account-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.my-account-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 28px;
+}
+
+.my-account-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 28px;
+}
+
+.my-account-avatar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.my-account-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+  color: #000;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.my-account-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.my-account-edit-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.my-account-edit-btn:hover {
+  border-color: var(--accent-cyan);
+}
+
+.my-account-field {
+  margin-bottom: 18px;
+}
+
+.my-account-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.my-account-field p {
+  font-size: 15px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.my-account-field input {
+  width: 100%;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 14px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+
+.my-account-field input:focus {
+  border-color: var(--accent-cyan);
+}
+
+.my-account-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.my-account-btn {
+  flex: 1;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.my-account-btn--ghost {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.my-account-btn--ghost:hover {
+  background: var(--bg-card-hover);
+}
+
+.my-account-btn--solid {
+  background: var(--accent-cyan);
+  color: #000;
+  border: none;
+}
+
+.my-account-btn--solid:hover {
+  opacity: 0.88;
+}
+
+.my-account-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.my-account-alert {
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 18px;
+}
+
+.my-account-alert--error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+}
+
+.my-account-alert--success {
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  color: var(--accent-cyan);
+}
+
+.my-account-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 100px 0;
+  color: var(--text-secondary);
+}
+
+.my-account-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--accent-cyan);
+  border-radius: 50%;
+  animation: my-account-spin 0.8s linear infinite;
+}
+
+@keyframes my-account-spin {
+  to { transform: rotate(360deg); }
+}
+
+.my-account-avatar-wrap {
+  position: relative;
+}
+
+.my-account-avatar {
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+}
+
+.my-account-avatar__overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.my-account-avatar:hover .my-account-avatar__overlay {
+  opacity: 1;
+}
+
+.my-account-avatar:disabled {
+  cursor: not-allowed;
+}
+
+.my-account-avatar__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: my-account-spin 0.8s linear infinite;
+}
+
+.my-account-card--spaced {
+  margin-top: 20px;
+}
+
+.my-account-password-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.my-account-password-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.my-account-password-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
