@@ -163,6 +163,9 @@ function OrderCard({ order }) {
               {order.shipping.firstName} {order.shipping.lastName}<br />
               {order.shipping.address}, {order.shipping.city} {order.shipping.postalCode}
             </p>
+            <p className="my-orders-card__text">
+              📞 {order.shipping.phone || 'N/A'}
+            </p>
           </div>
         </div>
       )}

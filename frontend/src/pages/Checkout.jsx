@@ -33,15 +33,28 @@ function StepBar({ step }) {
 function ShippingStep({ data, onChange, onNext }) {
   const [errors, setErrors] = useState({})
 
+  const validatePhone = (phone) => {
+    if (!phone.trim()) return 'Required'
+    if (!/^0[0-9]{9}$/.test(phone.trim())) return 'Enter a valid 10-digit number starting with 0'
+    return ''
+  }
+
   const validate = () => {
     const e = {}
     if (!data.firstName.trim()) e.firstName = 'Required'
     if (!data.lastName.trim()) e.lastName = 'Required'
+    const phoneMsg = validatePhone(data.phone)
+    if (phoneMsg) e.phone = phoneMsg
     if (!data.address.trim()) e.address = 'Required'
     if (!data.city.trim()) e.city = 'Required'
     if (!data.postalCode.trim()) e.postalCode = 'Required'
     setErrors(e)
     return Object.keys(e).length === 0
+  }
+
+  const handlePhoneBlur = () => {
+    const msg = validatePhone(data.phone)
+    setErrors(prev => ({ ...prev, phone: msg }))
   }
 
   return (
@@ -56,7 +69,7 @@ function ShippingStep({ data, onChange, onNext }) {
             value={data.firstName}
             onChange={e => onChange({ ...data, firstName: e.target.value })}
             className={errors.firstName ? 'co-input--error' : ''}
-            placeholder="John"
+            placeholder="Kunal"
           />
           {errors.firstName && <span className="co-error">{errors.firstName}</span>}
         </div>
@@ -67,10 +80,24 @@ function ShippingStep({ data, onChange, onNext }) {
             value={data.lastName}
             onChange={e => onChange({ ...data, lastName: e.target.value })}
             className={errors.lastName ? 'co-input--error' : ''}
-            placeholder="Doe"
+            placeholder="Pan"
           />
           {errors.lastName && <span className="co-error">{errors.lastName}</span>}
         </div>
+      </div>
+
+      <div className="co-field">
+        <label>Phone Number</label>
+        <input
+          type="tel"
+          value={data.phone}
+          onChange={e => onChange({ ...data, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+          onBlur={handlePhoneBlur}
+          className={errors.phone ? 'co-input--error' : ''}
+          placeholder="0771234567"
+          maxLength={10}
+        />
+        {errors.phone && <span className="co-error">{errors.phone}</span>}
       </div>
 
       <div className="co-field">
@@ -138,6 +165,7 @@ function ReviewStep({ shipping, cartItems, onBack, onNext }) {
         </div>
         <p>{shipping.firstName} {shipping.lastName}</p>
         <p>{shipping.address}, {shipping.city} {shipping.postalCode}</p>
+        <p>{shipping.phone}</p>
       </div>
 
       <div className="co-review-block">
@@ -453,7 +481,7 @@ export default function Checkout() {
 
   const [step, setStep] = useState(0)
   const [shipping, setShipping] = useState({
-    firstName: '', lastName: '', address: '', city: '', postalCode: '',
+  firstName: '', lastName: '', address: '', city: '', postalCode: '', phone: '',
   })
   const [paymentMethod, setPaymentMethod] = useState('credit_card')
   const [placing, setPlacing] = useState(false)

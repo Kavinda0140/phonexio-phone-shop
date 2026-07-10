@@ -17,11 +17,11 @@ router.post('/register', async (req, res) => {
   try {
     console.log('📥 Register request:', req.body)
 
-    const { name, email, password } = req.body
+    const { name, email, phone, password } = req.body
 
-    if (!name || !email || !password) {
-      return res.status(400).json({ message: 'All fields are required' })
-    }
+    if (!name || !email || !phone || !password) {
+  return res.status(400).json({ message: 'All fields are required' })
+}
 
     const existingUser = await User.findOne({ email })
     if (existingUser) {
@@ -34,6 +34,7 @@ router.post('/register', async (req, res) => {
     const user = await User.create({
       name,
       email,
+      phone,
       password: hashedPassword,
       role: 'user', // public register is always a normal customer
     })

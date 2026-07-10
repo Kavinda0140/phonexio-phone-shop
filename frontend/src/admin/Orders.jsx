@@ -311,6 +311,9 @@ export default function Orders() {
               <p className="orders-modal__text">
                 {selectedOrder.userId?.name || 'Unknown'} — {selectedOrder.userId?.email || 'N/A'}
               </p>
+              <p className="orders-modal__text">
+                {selectedOrder.userId?.phone || 'No phone number provided'}
+              </p>
             </div>
 
             <div className="orders-modal__section">
@@ -318,6 +321,9 @@ export default function Orders() {
               <p className="orders-modal__text">
                 {selectedOrder.shipping.firstName} {selectedOrder.shipping.lastName}<br />
                 {selectedOrder.shipping.address}, {selectedOrder.shipping.city} {selectedOrder.shipping.postalCode}
+              </p>
+              <p className="orders-modal__text">
+                📞 {selectedOrder.shipping.phone || 'N/A'}
               </p>
             </div>
 
