@@ -1,7 +1,9 @@
+const dotenv = require('dotenv')
+dotenv.config()
+
 const express = require('express')
 const mongoose = require('mongoose')
 const cors = require('cors')
-const dotenv = require('dotenv')
 const path = require('path')
 const authRoutes = require('./routes/auth')
 const cartRoutes = require('./routes/cart')
@@ -11,8 +13,6 @@ const messageRoutes = require('./routes/messages')
 const phoneRoutes = require('./routes/phones')
 const userRoutes = require('./routes/users')
 const orderRoutes = require('./routes/orders')
-
-dotenv.config()
 
 const app = express()
 
