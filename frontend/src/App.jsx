@@ -13,6 +13,8 @@ import MyOrders from './pages/MyOrders'
 import ProductDetail from './pages/ProductDetail'
 import Contact from './pages/Contact'
 import Login from './pages/Login'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
 import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import ScrollToTop from './components/ScrollToTop'
@@ -36,6 +38,8 @@ function App() {
         <ScrollToTop />
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
 
           {/* ── Customer-facing site ── */}
           <Route path="/" element={<MainLayout />}>

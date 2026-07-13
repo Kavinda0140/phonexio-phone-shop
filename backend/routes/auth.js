@@ -2,6 +2,8 @@ const express = require('express')
 const router = express.Router()
 const jwt = require('jsonwebtoken')
 const bcrypt = require('bcryptjs')
+const crypto = require('crypto')
+const { sendResetPasswordEmail } = require('../utils/sendEmail')
 const upload = require('../middleware/upload')
 const User = require('../models/User')
 const protect = require('../middleware/auth')
@@ -200,6 +202,77 @@ router.put('/change-password', protect, async (req, res) => {
     res.json({ message: 'Password updated successfully' })
   } catch (err) {
     console.error('❌ Change password error:', err.message)
+    res.status(500).json({ message: 'Server error', error: err.message })
+  }
+})
+
+// ── POST /api/auth/forgot-password — send reset link by email ──────────────────
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body
+    if (!email) {
+      return res.status(400).json({ message: 'Email is required' })
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase().trim() })
+
+    // 👇 Always respond with the same generic message, whether or not the
+    // email exists — this prevents attackers from discovering valid emails
+    const genericResponse = {
+      message: 'If an account with that email exists, a reset link has been sent.',
+    }
+
+    if (!user) {
+      return res.json(genericResponse)
+    }
+
+    // Generate a raw token (sent to the user) + a hashed version (stored in DB)
+    const rawToken = crypto.randomBytes(32).toString('hex')
+    const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex')
+
+    user.resetPasswordToken = hashedToken
+    user.resetPasswordExpires = Date.now() + 15 * 60 * 1000 // 15 minutes
+    await user.save()
+
+    const resetLink = `${process.env.FRONTEND_URL}/reset-password/${rawToken}`
+    await sendResetPasswordEmail(user.email, resetLink)
+
+    console.log('✅ Password reset email sent to:', user.email)
+    res.json(genericResponse)
+  } catch (err) {
+    console.error('❌ Forgot password error:', err.message)
+    res.status(500).json({ message: 'Server error', error: err.message })
+  }
+})
+
+// ── POST /api/auth/reset-password/:token — set a new password using the link ───
+router.post('/reset-password/:token', async (req, res) => {
+  try {
+    const { password } = req.body
+    if (!password || password.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters' })
+    }
+
+    const hashedToken = crypto.createHash('sha256').update(req.params.token).digest('hex')
+
+    const user = await User.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpires: { $gt: Date.now() },
+    })
+
+    if (!user) {
+      return res.status(400).json({ message: 'Reset link is invalid or has expired' })
+    }
+
+    const salt = await bcrypt.genSalt(10)
+    user.password = await bcrypt.hash(password, salt)
+    user.resetPasswordToken = null
+    user.resetPasswordExpires = null
+    await user.save()
+
+    res.json({ message: 'Password reset successfully. You can now log in.' })
+  } catch (err) {
+    console.error('❌ Reset password error:', err.message)
     res.status(500).json({ message: 'Server error', error: err.message })
   }
 })

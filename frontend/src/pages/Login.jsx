@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import './Login.css'
 
@@ -247,7 +247,7 @@ export default function Login() {
                 <input type="checkbox" />
                 Remember this device
               </label>
-              <a href="#" className="auth-link">Forgot Password?</a>
+              <Link to="/forgot-password" className="auth-link">Forgot Password?</Link>
             </div>
           )}
 
